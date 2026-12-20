@@ -996,8 +996,82 @@ async function spin(){
 save();
 renderGames();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./auth.js?v=2"></script>
+<script>
+window.pbAuthErrors = [];
+
+window.addEventListener("error", function(e){
+  if(e.message){
+    window.pbAuthErrors.push(e.message);
+  }
+});
+
+function checkPepeAuth(){
+
+  if(!window.supabase ||
+     typeof window.supabase.createClient !== "function"){
+    alert("Помилка №1: бібліотека Supabase не завантажилася.");
+    return;
+  }
+
+  if(typeof window.openAccount !== "function"){
+    alert("Помилка №2: auth.js не запустився.\n"+
+      window.pbAuthErrors.join("\n"));
+    return;
+  }
+
+  if(window.profile !== window.openAccount){
+    alert("Помилка №3: авторизація не завершила запуск.\n"+
+      window.pbAuthErrors.join("\n"));
+    return;
+  }
+
+  window.openAccount();
+}
+
+const loginButton = document.createElement("button");
+
+loginButton.textContent = "Увійти";
+
+loginButton.style.cssText = `
+ background:linear-gradient(135deg,#89ffaf,#32db79);
+ color:#072a19;
+ font-weight:800;
+ font-size:13px;
+ padding:11px 15px;
+ border-radius:12px;
+ box-shadow:0 0 18px #40ff8530;
+ white-space:nowrap;
+`;
+
+loginButton.onclick = checkPepeAuth;
+
+const headerBox = document.querySelector(".header");
+
+if(headerBox){
+  headerBox.appendChild(loginButton);
+}
+
+const profileButton =
+ document.querySelector('nav button:last-child');
+
+if(profileButton){
+  profileButton.onclick = checkPepeAuth;
+}
+</script>
+
+<script
+ src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
+ onerror="window.pbAuthErrors.push('Supabase CDN error')">
+</script>
+
+<script
+ src="./auth.js?v=5"
+ onerror="window.pbAuthErrors.push('auth.js loading error')">
+</script>
+
 </body>
 </html>
+
+
+
 
