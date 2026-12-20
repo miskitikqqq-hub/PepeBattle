@@ -1,4 +1,5 @@
-// PEPE BATTLE — VERSION 0.2
+// PEPE BATTLE 0.3.2
+// SERVER WALLET + AUTH + PROFILE
 
 const SUPABASE_URL =
 "https://unqrotjadmaehlvfdsfe.supabase.co";
@@ -7,15 +8,43 @@ const SUPABASE_KEY =
 "sb_publishable_H3n3jHzhKNPlXfbVR5YIXQ_uQ8cMV4J";
 
 const pb = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
+// Зберігаємо локальний демопрофіль
+
 const demoProfile = window.profile;
+
+const pbAuthVersion = "0.3.2";
+
+// Стан акаунта
+
+let pbCurrentUser = null;
+let pbCurrentName = "";
+let pbCurrentRole = "";
+let pbServerBalance = null;
+let pbWalletChannel = null;
+let pbWalletRequest = 0;
+let pbAccountRequest = 0;
+let pbUserGeneration = 0;
+let pbBlocked = false;
+let pbSessionReady = false;
+
+const pbFmt = value =>
+ Number(value ?? 0).toLocaleString("uk-UA");
+
+const pbEl = id =>
+ document.getElementById(id);
+
+// ==========================================
+// STYLES
+// ==========================================
 
 const authCSS = document.createElement("style");
 
 authCSS.textContent = `
+
 .pb-auth{
  animation:authOpen .35s ease;
  padding:8px;
@@ -38,7 +67,7 @@ authCSS.textContent = `
  display:block;
  margin:12px auto;
  filter:drop-shadow(0 0 22px #53ff8b55);
- animation:float 4s infinite ease-in-out;
+ animation:float 4s ease-in-out infinite;
 }
 
 .pb-title{
@@ -104,7 +133,9 @@ authCSS.textContent = `
 .pb-submit{
  width:100%;
  padding:15px;
- background:linear-gradient(135deg,#9affb4,#36dc80);
+ background:linear-gradient(
+  135deg,#9affb4,#36dc80
+ );
  color:#072b18;
  border-radius:14px;
  font-weight:800;
@@ -150,16 +181,28 @@ authCSS.textContent = `
  animation:ownerGlow 2s infinite alternate;
 }
 
+.pb-vip{
+ color:#d8aeff;
+ background:#a158ff20;
+ border:1px solid #bb76ff50;
+}
+
 @keyframes ownerGlow{
- from{box-shadow:0 0 8px #ffbc3225}
- to{box-shadow:0 0 24px #ffbc3265}
+ from{
+  box-shadow:0 0 8px #ffbc3225;
+ }
+ to{
+  box-shadow:0 0 24px #ffbc3265;
+ }
 }
 
 .pb-wallet{
  padding:22px;
  border-radius:18px;
  margin:15px 0;
- background:linear-gradient(135deg,#174731,#112b22);
+ background:linear-gradient(
+  135deg,#174731,#112b22
+ );
  border:1px solid #63f99b40;
 }
 
@@ -168,11 +211,13 @@ authCSS.textContent = `
  color:#83ffac;
  font-size:27px;
  margin-top:8px;
+ overflow-wrap:anywhere;
 }
 
 .pb-stat{
  display:flex;
  justify-content:space-between;
+ gap:10px;
  padding:14px 0;
  color:#a3b5c7;
  border-bottom:1px solid #ffffff10;
@@ -207,6 +252,7 @@ authCSS.textContent = `
  border-radius:12px;
  background:#243443;
  margin-top:10px;
+ font-weight:700;
 }
 
 .pb-id{
@@ -227,442 +273,1267 @@ authCSS.textContent = `
 }
 
 @keyframes pbSpin{
- to{transform:rotate(360deg)}
+ to{
+  transform:rotate(360deg);
+ }
 }
+
+/* SERVER WALLET */
+
+.header{
+ gap:7px;
+}
+
+.header .brand{
+ flex-shrink:0;
+}
+
+.header .wallet{
+ position:relative;
+ min-width:0;
+ gap:6px;
+ padding:8px 10px;
+}
+
+.header .wallet .coin{
+ flex-shrink:0;
+}
+
+#pbServerWallet{
+ font-size:13px;
+ font-weight:800;
+ overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums;
+ line-height:1.25;
+}
+
+#pbServerWallet[hidden]{
+ display:none!important;
+}
+
+#wallet[hidden]{
+ display:none!important;
+}
+
+.pb-server-mode{
+ border-color:#65f69b50!important;
+ box-shadow:0 0 16px #65f69b12;
+}
+
+.pb-wallet-content{
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ min-width:0;
+ gap:2px;
+}
+
+#pbWalletMode{
+ font-size:8px;
+ line-height:1.2;
+ color:#89a0b5;
+ letter-spacing:.65px;
+ font-weight:800;
+}
+
+#pbWalletMode.live{
+ color:#65f69b;
+}
+
+#pbWalletMode.waiting{
+ color:#ffda70;
+}
+
+#pbWalletMode.error{
+ color:#ff8595;
+}
+
+#pbHeaderAccount{
+ min-width:0;
+ max-width:110px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+.pb-wallet-flash{
+ animation:pbWalletFlash .65s ease;
+}
+
+@keyframes pbWalletFlash{
+ 0%{
+  transform:scale(1);
+ }
+ 35%{
+  transform:scale(1.08);
+  color:#65f69b;
+ }
+ 100%{
+  transform:scale(1);
+ }
+}
+
+.pb-sync{
+ display:flex;
+ gap:7px;
+ justify-content:center;
+ align-items:center;
+ margin:10px auto 0;
+ color:#82f9a8;
+ font-size:11px;
+ font-weight:700;
+}
+
+.pb-sync-dot{
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:#65f69b;
+ box-shadow:0 0 10px #65f69b;
+}
+
+.pb-profile-refresh{
+ width:100%;
+ background:#65f69b18;
+ color:#75ffaa;
+ padding:13px;
+ border-radius:12px;
+ font-size:13px;
+ font-weight:800;
+ margin:10px 0 6px;
+}
+
+.pb-demo-warning{
+ padding:12px;
+ background:#ffce4210;
+ color:#ffdb87;
+ border:1px solid #ffce4230;
+ border-radius:12px;
+ font-size:11px;
+ line-height:1.6;
+ margin:14px 0;
+ text-align:center;
+}
+
+@media(max-width:390px){
+
+ .header{
+  padding:12px 9px;
+  gap:6px;
+ }
+
+ .header .brand{
+  font-size:15px;
+  gap:5px;
+ }
+
+ .header .logo{
+  width:37px;
+  height:37px;
+ }
+
+ .header .wallet{
+  padding:8px;
+  gap:5px;
+ }
+
+ .header .coin{
+  width:23px;
+  height:23px;
+  font-size:10px;
+ }
+
+ #pbServerWallet{
+  font-size:12px;
+ }
+
+ #pbHeaderAccount{
+  max-width:83px;
+  padding:11px 9px!important;
+  font-size:12px!important;
+ }
+
+}
+
 `;
 
 document.head.appendChild(authCSS);
 
+// ==========================================
+// LOGO
+// ==========================================
+
 function pbLogo(){
+
  return `
  <svg class="pb-logo" viewBox="0 0 120 120">
- <use href="#frog"></use>
+  <use href="#frog"></use>
  </svg>`;
+
 }
 
-function authScreen(mode="login"){
+// ==========================================
+// HEADER
+// ==========================================
 
- const register = mode==="register";
+function pbSetupHeader(){
 
- show(`
- <div class="pb-auth">
+ const localWallet = pbEl("wallet");
 
- ${pbLogo()}
+ if(!localWallet)return;
 
- <div class="pb-title">
- PEPE <span>BATTLE</span>
- </div>
+ if(pbEl("pbServerWallet"))return;
 
- <div class="pb-tabs">
+ const walletBox = localWallet.parentElement;
 
- <button
- class="${!register?"active":""}"
- onclick="authScreen('login')">
- Вхід
- </button>
+ const wrapper = document.createElement("div");
 
- <button
- class="${register?"active":""}"
- onclick="authScreen('register')">
- Реєстрація
- </button>
+ wrapper.className = "pb-wallet-content";
 
- </div>
+ const serverWallet = document.createElement("span");
 
- <form id="pbForm">
+ serverWallet.id = "pbServerWallet";
 
- <label class="pb-label" for="pbEmail">
- Електронна пошта
- </label>
+ serverWallet.textContent = "…";
 
- <input
- class="pb-input"
- id="pbEmail"
- type="email"
- autocomplete="email"
- placeholder="example@gmail.com"
- required>
+ serverWallet.hidden = true;
 
- <label class="pb-label" for="pbPassword">
- Пароль
- </label>
+ const mode = document.createElement("span");
 
- <input
- class="pb-input"
- id="pbPassword"
- type="password"
- minlength="8"
- autocomplete="${register?
- "new-password":"current-password"}"
- placeholder="Мінімум 8 символів"
- required>
+ mode.id = "pbWalletMode";
 
- ${register?`
+ mode.textContent = "ПЕРЕВІРКА";
 
- <label class="pb-label" for="pbRepeat">
- Повтори пароль
- </label>
+ mode.className = "waiting";
 
- <input
- class="pb-input"
- id="pbRepeat"
- type="password"
- autocomplete="new-password"
- placeholder="Повторний пароль"
- required>
+ walletBox.insertBefore(wrapper,localWallet);
 
- `:""}
+ wrapper.appendChild(localWallet);
 
- <button class="pb-submit" type="submit">
- ${register?"Створити акаунт":"Увійти"}
- </button>
+ wrapper.appendChild(serverWallet);
 
- <div class="pb-message" role="status"></div>
+ wrapper.appendChild(mode);
 
- </form>
+ localWallet.hidden = true;
 
- <div class="pb-note">
- Стартовий баланс 100 000 Pepe Coin
- <br>
- Виключно віртуальні монети
- </div>
+ const accountButton =
+ document.querySelector(".header > button");
 
- <button class="pb-secondary"
- onclick="demoProfile()">
- Локальний демопрофіль
- </button>
+ if(accountButton){
 
- </div>
- `);
+  accountButton.id = "pbHeaderAccount";
 
- document.getElementById("pbForm")
- .addEventListener("submit",async event=>{
+  accountButton.textContent = "…";
 
- event.preventDefault();
-
- const form=event.currentTarget;
-
- const email=form.querySelector("#pbEmail")
- .value.trim();
-
- const password=form.querySelector("#pbPassword")
- .value;
-
- const message=form.querySelector(".pb-message");
-
- const button=form.querySelector(".pb-submit");
-
- message.textContent="";
- message.style.color="#ff9393";
-
- if(register){
-
- const repeat=form.querySelector("#pbRepeat").value;
-
- if(password!==repeat){
- message.textContent="Паролі не збігаються";
- return;
- }
+  accountButton.onclick = openAccount;
 
  }
 
- button.disabled=true;
- button.textContent="Зачекай...";
+ const footer = document.querySelector("footer");
+
+ if(footer){
+
+  footer.innerHTML = `
+   PEPE BATTLE • Версія ${pbAuthVersion}
+   <br><br>
+   Pepe Coin — віртуальні монети
+   без грошової цінності.
+  `;
+
+ }
+
+}
+
+function pbUpdateHeader(){
+
+ const localWallet = pbEl("wallet");
+
+ const serverWallet = pbEl("pbServerWallet");
+
+ const mode = pbEl("pbWalletMode");
+
+ const accountButton = pbEl("pbHeaderAccount");
+
+ const walletBox = document.querySelector(
+  ".header .wallet"
+ );
+
+ if(!localWallet || !serverWallet || !mode)return;
+
+ if(!pbSessionReady){
+
+  localWallet.hidden = true;
+
+  serverWallet.hidden = false;
+
+  serverWallet.textContent = "…";
+
+  mode.className = "waiting";
+
+  mode.textContent = "ПЕРЕВІРКА";
+
+  return;
+
+ }
+
+ if(!pbCurrentUser){
+
+  localWallet.hidden = false;
+
+  serverWallet.hidden = true;
+
+  mode.className = "";
+
+  mode.textContent = "ДЕМО";
+
+  walletBox?.classList.remove("pb-server-mode");
+
+  if(accountButton){
+
+   accountButton.textContent = "Увійти";
+
+   accountButton.title = "Увійти";
+
+  }
+
+  return;
+
+ }
+
+ localWallet.hidden = true;
+
+ serverWallet.hidden = false;
+
+ walletBox?.classList.add("pb-server-mode");
+
+ if(accountButton){
+
+  accountButton.textContent =
+  pbCurrentName || "Профіль";
+
+  accountButton.title =
+  pbCurrentName || "Мій профіль";
+
+ }
+
+ if(pbBlocked){
+
+  serverWallet.textContent = "—";
+
+  mode.className = "error";
+
+  mode.textContent = "БЛОК";
+
+  return;
+
+ }
+
+ if(pbServerBalance === null){
+
+  serverWallet.textContent = "…";
+
+  mode.className = "waiting";
+
+  mode.textContent = "СЕРВЕР";
+
+  return;
+
+ }
+
+ serverWallet.textContent =
+ pbFmt(pbServerBalance);
+
+ mode.className = "live";
+
+ mode.textContent = "СЕРВЕР";
+
+}
+
+// ==========================================
+// SERVER BALANCE
+// ==========================================
+
+function pbApplyBalance(value){
+
+ if(value === null || value === undefined){
+  return false;
+ }
+
+ const balance = Number(value);
+
+ if(
+  !Number.isSafeInteger(balance) ||
+  balance < 0
+ ){
+  return false;
+ }
+
+ const previous = pbServerBalance;
+
+ pbServerBalance = balance;
+
+ pbUpdateHeader();
+
+ const profileBalance = pbEl("pbCoins");
+
+ if(profileBalance){
+
+  profileBalance.textContent =
+  pbFmt(balance) + " PC";
+
+ }
+
+ const status = pbEl("pbSyncText");
+
+ if(status){
+
+  status.textContent =
+  "Баланс синхронізовано";
+
+ }
+
+ if(previous !== null && previous !== balance){
+
+  const wallet = pbEl("pbServerWallet");
+
+  if(wallet){
+
+   wallet.classList.remove("pb-wallet-flash");
+
+   void wallet.offsetWidth;
+
+   wallet.classList.add("pb-wallet-flash");
+
+  }
+
+ }
+
+ return true;
+
+}
+
+async function pbRefreshWallet(){
+
+ if(!pbCurrentUser || pbBlocked)return false;
+
+ const userId = pbCurrentUser.id;
+
+ const generation = pbUserGeneration;
+
+ const request = ++pbWalletRequest;
 
  try{
 
- if(register){
+  const {data,error} = await pb
+  .from("wallets")
+  .select("balance")
+  .eq("user_id",userId)
+  .single();
 
- const {data,error}=await pb.auth.signUp({
- email,
- password,
- options:{
- emailRedirectTo:
- "https://miskitikqqq-hub.github.io/PepeBattle/"
- }
- });
+  if(
+   generation !== pbUserGeneration ||
+   request !== pbWalletRequest ||
+   pbCurrentUser?.id !== userId
+  ){
+   return false;
+  }
 
- if(error)throw error;
+  if(error)throw error;
 
- if(data.session){
+  if(!pbApplyBalance(data.balance)){
 
- await openAccount();
+   throw new Error("Invalid balance");
 
- }else{
+  }
 
- message.style.color="#76ffab";
- message.textContent=
- "Перевір електронну пошту та підтвердь реєстрацію.";
-
- }
-
- }else{
-
- const {error}=await pb.auth.signInWithPassword({
- email,
- password
- });
-
- if(error)throw error;
-
- await openAccount();
-
- }
+  return true;
 
  }catch(error){
 
- const text=error.message||"Помилка";
+  if(
+   generation !== pbUserGeneration ||
+   request !== pbWalletRequest
+  ){
+   return false;
+  }
 
- if(text.includes("Invalid login")){
+  const mode = pbEl("pbWalletMode");
 
- message.textContent=
- "Неправильна пошта або пароль.";
+  if(mode){
 
- }else if(text.includes("Email not confirmed")){
+   mode.className = "error";
 
- message.textContent=
- "Спочатку підтвердь електронну пошту.";
+   mode.textContent = "НЕ ОНОВЛЕНО";
 
- }else if(text.includes("rate limit")){
+  }
 
- message.textContent=
- "Забагато спроб. Спробуй пізніше.";
+  if(pbServerBalance === null){
 
- }else if(text.includes("Invalid API key")){
+   const value = pbEl("pbServerWallet");
 
- message.textContent=
- "Помилка підключення до сервера.";
+   if(value)value.textContent = "—";
 
- }else if(text.includes("Failed to fetch")){
+  }
 
- message.textContent=
- "Перевір інтернет або адресу сервера.";
+  const status = pbEl("pbSyncText");
 
- }else{
+  if(status){
 
- message.textContent=text;
+   status.textContent =
+   "Не вдалося оновити баланс";
+
+  }
+
+  console.warn(
+   "Wallet refresh failed:",
+   error.code || error.message
+  );
+
+  return false;
 
  }
 
- }finally{
+}
 
- button.disabled=false;
+// ==========================================
+// SUPABASE REALTIME
+// ==========================================
 
- button.textContent=register?
- "Створити акаунт":"Увійти";
+function pbStopRealtime(){
+
+ if(pbWalletChannel){
+
+  const channel = pbWalletChannel;
+
+  pbWalletChannel = null;
+
+  pb.removeChannel(channel).catch(()=>{});
 
  }
+
+}
+
+function pbStartRealtime(userId){
+
+ pbStopRealtime();
+
+ if(!userId || pbBlocked)return;
+
+ const generation = pbUserGeneration;
+
+ try{
+
+  pbWalletChannel = pb
+  .channel(
+   "pepe-wallet-" +
+   userId +
+   "-" +
+   generation
+  )
+  .on(
+   "postgres_changes",
+   {
+    event:"UPDATE",
+    schema:"public",
+    table:"wallets",
+    filter:"user_id=eq." + userId
+   },
+   ()=>{
+
+    if(
+     generation !== pbUserGeneration ||
+     pbCurrentUser?.id !== userId
+    )return;
+
+    pbRefreshWallet();
+
+   }
+  )
+  .subscribe(status=>{
+
+   if(generation !== pbUserGeneration)return;
+
+   if(status === "SUBSCRIBED"){
+
+    pbRefreshWallet();
+
+   }
+
+  });
+
+ }catch(error){
+
+  console.warn(
+   "Realtime недоступний. Працює резервне оновлення."
+  );
+
+ }
+
+}
+
+// ==========================================
+// ACCOUNT SESSION
+// ==========================================
+
+async function pbLoadIdentity(){
+
+ if(!pbCurrentUser)return;
+
+ const userId = pbCurrentUser.id;
+
+ const generation = pbUserGeneration;
+
+ try{
+
+  const [profileResult,roleResult] =
+  await Promise.all([
+
+   pb.from("profiles")
+   .select("username")
+   .eq("id",userId)
+   .single(),
+
+   pb.from("user_roles")
+   .select("role,is_banned")
+   .eq("user_id",userId)
+   .single()
+
+  ]);
+
+  if(
+   generation !== pbUserGeneration ||
+   pbCurrentUser?.id !== userId
+  )return;
+
+  if(!profileResult.error){
+
+   pbCurrentName =
+   profileResult.data.username || "Профіль";
+
+  }
+
+  if(!roleResult.error){
+
+   pbCurrentRole =
+   roleResult.data.role || "USER";
+
+   pbBlocked =
+   roleResult.data.is_banned === true;
+
+  }
+
+  if(pbBlocked){
+
+   pbWalletRequest++;
+
+   pbServerBalance = null;
+
+   pbStopRealtime();
+
+  }
+
+  pbUpdateHeader();
+
+ }catch(error){
+
+  console.warn(
+   "Не вдалося завантажити дані акаунта"
+  );
+
+ }
+
+}
+
+async function pbSetSession(session){
+
+ const user = session?.user || null;
+
+ if(
+  pbSessionReady &&
+  user &&
+  pbCurrentUser?.id === user.id
+ ){
+
+  pbCurrentUser = user;
+
+  await pbRefreshWallet();
+
+  return;
+
+ }
+
+ pbUserGeneration++;
+
+ pbWalletRequest++;
+
+ pbAccountRequest++;
+
+ pbStopRealtime();
+
+ pbCurrentUser = user;
+
+ pbCurrentName = "";
+
+ pbCurrentRole = "";
+
+ pbServerBalance = null;
+
+ pbBlocked = false;
+
+ pbSessionReady = true;
+
+ pbUpdateHeader();
+
+ if(!user)return;
+
+ const generation = pbUserGeneration;
+
+ await pbLoadIdentity();
+
+ if(
+  generation !== pbUserGeneration ||
+  pbCurrentUser?.id !== user.id ||
+  pbBlocked
+ )return;
+
+ pbStartRealtime(user.id);
+
+ await pbRefreshWallet();
+
+}
+
+// ==========================================
+// LOGIN / REGISTRATION
+// ==========================================
+
+function authScreen(mode="login"){
+
+ const register = mode === "register";
+
+ show(`
+
+ <div class="pb-auth">
+
+  ${pbLogo()}
+
+  <div class="pb-title">
+   PEPE <span>BATTLE</span>
+  </div>
+
+  <div class="pb-tabs">
+
+   <button
+    class="${!register ? "active" : ""}"
+    onclick="authScreen('login')">
+    Вхід
+   </button>
+
+   <button
+    class="${register ? "active" : ""}"
+    onclick="authScreen('register')">
+    Реєстрація
+   </button>
+
+  </div>
+
+  <form id="pbForm">
+
+   <label class="pb-label" for="pbEmail">
+    Електронна пошта
+   </label>
+
+   <input
+    class="pb-input"
+    id="pbEmail"
+    type="email"
+    autocomplete="email"
+    placeholder="example@gmail.com"
+    required>
+
+   <label class="pb-label" for="pbPassword">
+    Пароль
+   </label>
+
+   <input
+    class="pb-input"
+    id="pbPassword"
+    type="password"
+    minlength="8"
+    autocomplete="${
+     register ?
+     "new-password" :
+     "current-password"
+    }"
+    placeholder="Мінімум 8 символів"
+    required>
+
+   ${register ? `
+
+    <label class="pb-label" for="pbRepeat">
+     Повтори пароль
+    </label>
+
+    <input
+     class="pb-input"
+     id="pbRepeat"
+     type="password"
+     autocomplete="new-password"
+     placeholder="Повторний пароль"
+     required>
+
+   ` : ""}
+
+   <button
+    class="pb-submit"
+    type="submit">
+
+    ${register ?
+     "Створити акаунт" :
+     "Увійти"}
+
+   </button>
+
+   <div class="pb-message"
+    role="status"></div>
+
+  </form>
+
+  <div class="pb-note">
+
+   Стартовий баланс 100 000 Pepe Coin
+
+   <br>
+
+   Синхронізація між пристроями
+
+   <br>
+
+   Виключно віртуальні монети
+
+  </div>
+
+  <button class="pb-secondary"
+   onclick="demoProfile()">
+   Локальний демопрофіль
+  </button>
+
+ </div>
+
+ `);
+
+ const form = pbEl("pbForm");
+
+ form.addEventListener("submit",async event=>{
+
+  event.preventDefault();
+
+  const email =
+  form.querySelector("#pbEmail").value.trim();
+
+  const password =
+  form.querySelector("#pbPassword").value;
+
+  const message =
+  form.querySelector(".pb-message");
+
+  const button =
+  form.querySelector(".pb-submit");
+
+  message.textContent = "";
+
+  message.style.color = "#ff9393";
+
+  if(register){
+
+   const repeat =
+   form.querySelector("#pbRepeat").value;
+
+   if(password !== repeat){
+
+    message.textContent =
+    "Паролі не збігаються";
+
+    return;
+
+   }
+
+  }
+
+  button.disabled = true;
+
+  button.textContent = "Зачекай...";
+
+  try{
+
+   let result;
+
+   if(register){
+
+    result = await pb.auth.signUp({
+
+     email,
+     password,
+
+     options:{
+
+      emailRedirectTo:
+      "https://miskitikqqq-hub.github.io/PepeBattle/"
+
+     }
+
+    });
+
+   }else{
+
+    result =
+    await pb.auth.signInWithPassword({
+
+     email,
+     password
+
+    });
+
+   }
+
+   if(result.error)throw result.error;
+
+   if(result.data.session){
+
+    await pbSetSession(result.data.session);
+
+    if(form.isConnected && pbEl("modal").open){
+
+     await openAccount();
+
+    }
+
+   }else{
+
+    message.style.color = "#76ffab";
+
+    message.textContent =
+    "Перевір пошту та підтвердь реєстрацію.";
+
+   }
+
+  }catch(error){
+
+   const text = error.message || "Помилка";
+
+   if(text.includes("Invalid login")){
+
+    message.textContent =
+    "Неправильна пошта або пароль.";
+
+   }else if(
+    text.includes("Email not confirmed")
+   ){
+
+    message.textContent =
+    "Спочатку підтвердь електронну пошту.";
+
+   }else if(text.includes("rate limit")){
+
+    message.textContent =
+    "Забагато спроб. Спробуй пізніше.";
+
+   }else if(text.includes("Invalid API key")){
+
+    message.textContent =
+    "Помилка підключення до сервера.";
+
+   }else if(text.includes("Failed to fetch")){
+
+    message.textContent =
+    "Перевір підключення до інтернету.";
+
+   }else{
+
+    message.textContent = text;
+
+   }
+
+  }finally{
+
+   button.disabled = false;
+
+   button.textContent = register ?
+   "Створити акаунт" :
+   "Увійти";
+
+  }
 
  });
+
 }
+
+// ==========================================
+// PLAYER PROFILE
+// ==========================================
 
 async function openAccount(){
 
  try{
 
- const {data:{session},error:sessionError}=
- await pb.auth.getSession();
+  const {data,error} =
+  await pb.auth.getSession();
 
- if(sessionError)throw sessionError;
+  if(error)throw error;
 
- if(!session){
- authScreen();
- return;
- }
+  if(!data.session){
 
- show(`
- <div class="pb-auth">
+   await pbSetSession(null);
 
- ${pbLogo()}
+   authScreen();
 
- <div class="pb-loader"></div>
+   return;
 
- <p style="text-align:center">
- Завантаження профілю...
- </p>
+  }
 
- </div>
- `);
+  if(
+   pbCurrentUser?.id !== data.session.user.id
+  ){
 
- const {data:{user},error:authError}=
- await pb.auth.getUser();
+   await pbSetSession(data.session);
 
- if(authError||!user){
+  }
 
- authScreen();
- return;
+  const request = ++pbAccountRequest;
 
- }
+  const generation = pbUserGeneration;
 
- const [p,w,r]=await Promise.all([
+  const userId = data.session.user.id;
 
- pb.from("profiles")
- .select("username,level,xp,wins,losses,total_games")
- .eq("id",user.id)
- .single(),
+  show(`
 
- pb.from("wallets")
- .select("balance")
- .eq("user_id",user.id)
- .single(),
+   <div class="pb-auth"
+    id="pbProfileLoading">
 
- pb.from("user_roles")
- .select("role,is_banned")
- .eq("user_id",user.id)
- .single()
+    ${pbLogo()}
 
- ]);
+    <div class="pb-loader"></div>
 
- if(p.error||w.error||r.error){
+    <p style="text-align:center">
+     Завантаження профілю...
+    </p>
 
- throw new Error("Помилка отримання профілю");
+   </div>
 
- }
+  `);
 
- const player=p.data;
- const wallet=w.data;
- const role=r.data;
+  const [p,w,r] = await Promise.all([
 
- if(role.is_banned){
+   pb.from("profiles")
+   .select(
+    "username,level,xp,wins,losses,total_games"
+   )
+   .eq("id",userId)
+   .single(),
 
- show(`
- <div class="pb-auth">
+   pb.from("wallets")
+   .select("balance")
+   .eq("user_id",userId)
+   .single(),
 
- <h2>Акаунт заблоковано</h2>
+   pb.from("user_roles")
+   .select("role,is_banned")
+   .eq("user_id",userId)
+   .single()
 
- <p>Звернися до адміністрації.</p>
+  ]);
 
- <button class="pb-logout"
- onclick="logoutPlayer()">
- Вийти
- </button>
+  if(
+   request !== pbAccountRequest ||
+   generation !== pbUserGeneration ||
+   pbCurrentUser?.id !== userId ||
+   !pbEl("pbProfileLoading") ||
+   !pbEl("modal").open
+  )return;
 
- </div>
- `);
+  if(p.error || w.error || r.error){
 
- return;
+   throw new Error(
+    "Помилка отримання профілю"
+   );
 
- }
+  }
 
- show(`
- <div class="pb-auth pb-profile">
+  const player = p.data;
 
- ${pbLogo()}
+  const role = r.data;
 
- <div class="pb-name" id="pbName"></div>
+  pbCurrentName = player.username;
 
- <div class="pb-role
- ${role.role==="OWNER"?"pb-owner":""}"
- id="pbRole"></div>
+  pbCurrentRole = role.role;
 
- <div class="pb-id" id="pbId"></div>
+  pbBlocked = role.is_banned === true;
 
- <div class="pb-wallet">
+  if(pbBlocked){
 
- Серверний баланс
+   pbStopRealtime();
 
- <strong id="pbCoins"></strong>
+   pbWalletRequest++;
 
- </div>
+   pbServerBalance = null;
 
- <div class="pb-stat">
- Рівень
- <b>${Number(player.level)}</b>
- </div>
+   pbUpdateHeader();
 
- <div class="pb-stat">
- Досвід
- <b>${Number(player.xp)} XP</b>
- </div>
+   show(`
 
- <div class="pb-stat">
- Ігри
- <b>${Number(player.total_games)}</b>
- </div>
+    <div class="pb-auth">
 
- <div class="pb-stat">
- Перемоги
- <b>${Number(player.wins)}</b>
- </div>
+     <h2>Акаунт заблоковано</h2>
 
- <div class="pb-stat">
- Поразки
- <b>${Number(player.losses)}</b>
- </div>
+     <p>Звернися до адміністрації.</p>
 
- <div class="pb-note">
- Серверний баланс поки окремий
- від локального деморежиму.
- </div>
+     <button class="pb-logout"
+      onclick="logoutPlayer()">
+      Вийти
+     </button>
 
- <button class="pb-secondary"
- onclick="demoProfile()">
- Демопрофіль
- </button>
+    </div>
 
- <button class="pb-logout"
- onclick="logoutPlayer()">
- Вийти з акаунта
- </button>
+   `);
 
- </div>
- `);
+   return;
 
- document.getElementById("pbName")
- .textContent=player.username;
+  }
 
- document.getElementById("pbRole")
- .textContent=role.role;
+  if(!pbWalletChannel){
 
- document.getElementById("pbId")
- .textContent="ID: "+user.id;
+   pbStartRealtime(userId);
 
- document.getElementById("pbCoins")
- .textContent=
- Number(wallet.balance)
- .toLocaleString("uk-UA")+" PC";
+  }
 
- }catch(error){
+  pbApplyBalance(w.data.balance);
 
- show(`
- <div class="pb-auth">
+  show(`
 
- <h2>Помилка підключення</h2>
+   <div class="pb-auth pb-profile">
 
- <p>Не вдалося завантажити профіль.</p>
+    ${pbLogo()}
 
- <button class="pb-submit"
- onclick="openAccount()">
- Спробувати знову
- </button>
+    <div class="pb-name"
+     id="pbName"></div>
 
- <button class="pb-logout"
- onclick="logoutPlayer()">
- Вийти
- </button>
+    <div class="pb-role ${
+     role.role === "OWNER"
+     ? "pb-owner"
+     : role.role === "VIP"
+     ? "pb-vip"
+     : ""
+    }" id="pbRole"></div>
 
- </div>
- `);
+    <div class="pb-id"
+     id="pbId"></div>
 
- }
-}
+    <div class="pb-wallet">
 
-async function logoutPlayer(){
+     Серверний баланс
 
- const {error}=await pb.auth.signOut();
+     <strong id="pbCoins"></strong>
 
- if(!error){
+     <div class="pb-sync">
 
- authScreen();
+      <span class="pb-sync-dot"></span>
 
- }else{
+      <span id="pbSyncText">
+       Баланс синхронізовано
+      </span>
 
- alert("Не вдалося вийти з акаунта.");
+     </div>
 
- }
+    </div>
 
-}
+    <button
+     class="pb-profile-refresh"
+     id="pbRefreshWalletButton">
 
-window.profile=openAccount;
+     ↻ Оновити баланс
 
-console.log("Pepe Battle Auth 0.2 loaded");
+    </button>
+
+    <div class="pb-stat">
+
+     Рівень
+
+     <b>${pbFmt(player.level)}</b>
+
+    </div>
+
+    <div class="pb-stat">
+
+     Досвід
+
+     <b>${pbFmt(player.xp)} XP</b>
+
+    </div>
+
+    <div class="pb-stat">
+
+     Ігри
+
+     <b>${pbFmt(player.total_games)}</b>
+
+    </div>
+
+    <div class="pb-stat">
+
+     Перемоги
+
+     <b>${pbFmt(player.wins)}</b>
+
+    </div>
+
+    <div class="pb-stat">
+
+     Поразки
+
+     <b>${pbFmt(player.losses)}</b>
+
+    </div>
+
+    <div class="pb-note">
+
+     Баланс акаунта зберігається на сервері.
+
+     <br>
+
+     Доступний після входу з інших пристроїв.
+
+    </div>
+
+    <div class="pb-demo-warning">
+
+     Тренувальний Jackpot використовує
+     окремі локальні демомонети.
+
+    </div>
+
+    <button class="pb-secondary"
+     onclick="demoProfile()">
+
+     Демопрофіль
+
+    </button>
+
+    <button class="pb-logout"
+     onclick="logoutPlayer()">
+
+     Вийти з акаунта
+
+    </button>
+
+    <div class="pb-note">
+     PEPE BATTLE • ${pbAuthVersion}
+    </div>
+
+   </div>
+
+  `);
+
+  pbEl("pbName").textContent =
+  player.username;
+
+  pbEl("pbRole").textContent =
+  role.role;
