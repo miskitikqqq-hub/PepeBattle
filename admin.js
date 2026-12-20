@@ -1,6 +1,23 @@
-// PEPE BATTLE 0.3 — OWNER PANEL
+// PEPE BATTLE 0.3.1
+// PEPE CONTROL — OWNER PANEL
 
 (() => {
+
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const number = value =>
+ Number(value ?? 0).toLocaleString("uk-UA");
+
+const version = "0.3.1";
+
+let adminPage = 0;
+let adminSearch = "";
+let adminSession = 0;
+let listRequest = 0;
+let screenRequest = 0;
+let ownerId = null;
 
 const adminStyle = document.createElement("style");
 
@@ -17,8 +34,28 @@ adminStyle.textContent = `
 }
 
 .pb-admin{
- animation:adminAppear .35s ease;
+ animation:adminAppear .3s ease;
  padding-top:5px;
+}
+
+.pb-admin *{
+ box-sizing:border-box;
+}
+
+.pb-admin button{
+ cursor:pointer;
+ border:none;
+ font-family:inherit;
+ transition:.2s;
+}
+
+.pb-admin button:active:not(:disabled){
+ transform:scale(.96);
+}
+
+.pb-admin button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
 }
 
 @keyframes adminAppear{
@@ -63,7 +100,8 @@ adminStyle.textContent = `
  padding:19px;
  border-radius:18px;
  background:
- radial-gradient(circle at 90% 15%,#ffc84d30,transparent 55%),
+ radial-gradient(circle at 90% 15%,
+ #ffc84d30,transparent 55%),
  linear-gradient(135deg,#332715,#171e25);
  border:1px solid #ffc95c35;
  margin:16px 0;
@@ -122,8 +160,8 @@ adminStyle.textContent = `
  border-radius:15px;
  border:1px solid #ffffff0c;
  padding:15px 12px;
- transition:.25s;
  animation:adminAppear .4s both;
+ transition:.25s;
 }
 
 .pb-admin-card:hover{
@@ -291,6 +329,7 @@ adminStyle.textContent = `
 
 .pb-admin-pages button{
  background:#243443;
+ color:#dbe9f7;
  padding:10px 13px;
  border-radius:10px;
  font-size:12px;
@@ -354,21 +393,209 @@ adminStyle.textContent = `
  to{transform:rotate(360deg)}
 }
 
+/* COIN MANAGEMENT */
+
+.pb-coin-panel{
+ margin-top:22px;
+ padding:15px;
+ background:linear-gradient(
+  145deg,#152733,#0d1822
+ );
+ border:1px solid #ffffff12;
+ border-radius:18px;
+ text-align:left;
+ animation:adminAppear .3s ease;
+}
+
+.pb-coin-title{
+ font-size:14px;
+ font-weight:800;
+ color:#ffda70;
+ margin-bottom:16px;
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+
+.pb-coin-title svg{
+ width:23px;
+ height:23px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.8;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+
+.pb-coin-modes{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+ margin-bottom:15px;
+}
+
+.pb-coin-modes button{
+ padding:13px 5px;
+ border-radius:12px;
+ font-size:13px;
+ font-weight:800;
+}
+
+#pbCoinAdd{
+ background:#65f69b15;
+ color:#65f69b;
+ border:1px solid #65f69b30;
+}
+
+#pbCoinRemove{
+ background:#ff788d15;
+ color:#ff788d;
+ border:1px solid #ff788d30;
+}
+
+#pbCoinAdd.active{
+ background:#65f69b;
+ color:#092918;
+ box-shadow:0 0 18px #65f69b25;
+}
+
+#pbCoinRemove.active{
+ background:#ff788d;
+ color:#350b14;
+ box-shadow:0 0 18px #ff788d25;
+}
+
+.pb-coin-label{
+ display:block;
+ font-size:12px;
+ font-weight:700;
+ color:#acbed0;
+ margin:13px 0 7px;
+}
+
+.pb-coin-input{
+ display:block;
+ width:100%;
+ min-width:0;
+ padding:13px;
+ border-radius:12px;
+ border:1px solid #334657;
+ background:#09131d;
+ color:#fff;
+ font-size:16px;
+ outline:none;
+ font-family:inherit;
+}
+
+.pb-coin-input:focus{
+ border-color:#65f69b;
+ box-shadow:0 0 13px #65f69b20;
+}
+
+textarea.pb-coin-input{
+ resize:vertical;
+ min-height:75px;
+}
+
+.pb-coin-quick{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:6px;
+ margin-top:9px;
+}
+
+.pb-coin-quick button{
+ background:#263b4d;
+ color:#d4e9fa;
+ border-radius:9px;
+ padding:10px 2px;
+ font-size:11px;
+ font-weight:800;
+}
+
+.pb-coin-quick button:hover{
+ background:#36536b;
+}
+
+.pb-coin-preview{
+ background:#0a151f;
+ padding:13px;
+ border-radius:13px;
+ margin-top:15px;
+}
+
+.pb-coin-preview div{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ font-size:12px;
+ margin:7px 0;
+ color:#97aec4;
+}
+
+.pb-coin-preview strong{
+ color:#e7f1fb;
+ text-align:right;
+ overflow-wrap:anywhere;
+}
+
+.pb-coin-submit{
+ width:100%;
+ padding:15px 8px;
+ border-radius:13px;
+ margin-top:15px;
+ background:linear-gradient(
+  135deg,#82ffad,#32d77b
+ );
+ color:#092918;
+ font-size:14px;
+ font-weight:800;
+}
+
+.pb-coin-submit.danger{
+ background:linear-gradient(
+  135deg,#ff91a0,#ff546c
+ );
+ color:#350b14;
+}
+
+.pb-coin-result{
+ font-size:12px;
+ margin-top:12px;
+ line-height:1.5;
+ text-align:center;
+ overflow-wrap:anywhere;
+ font-weight:700;
+}
+
+.pb-coin-result:empty{
+ display:none;
+}
+
+.pb-coin-result.success{
+ color:#65f69b;
+}
+
+.pb-coin-result.error{
+ color:#ff8598;
+}
+
+.pb-coin-result.wait{
+ color:#ffda70;
+}
+
+.pb-coin-limit{
+ color:#7994ac;
+ font-size:10px;
+ margin-top:7px;
+}
+
 `;
 
 document.head.appendChild(adminStyle);
 
-const byId = id=>document.getElementById(id);
-
-const number = n=>
- Number(n??0).toLocaleString("uk-UA");
-
-let adminPage=0;
-let adminSearch="";
-let adminSession=0;
-let listRequest=0;
-
-const adminIcons={
+const icons = {
 
  users:`
  <circle cx="9" cy="7" r="4"/>
@@ -410,18 +637,17 @@ const adminIcons={
 
 };
 
-function adminCard(title,value,color,icon){
+function card(title,value,color,icon){
 
  return `
  <div class="pb-admin-card"
  style="--tone:${color};--glow:${color}25">
 
  <svg viewBox="0 0 24 24">
- ${adminIcons[icon]}
+ ${icons[icon]}
  </svg>
 
  <strong>${number(value)}</strong>
-
  <small>${title}</small>
 
  </div>`;
@@ -432,14 +658,15 @@ function removeAdmin(){
 
  adminSession++;
  listRequest++;
+ screenRequest++;
 
- const button=byId("pbAdminButton");
+ ownerId = null;
 
- if(button)button.remove();
+ $("pbAdminButton")?.remove();
 
- if(byId("pbAdminRoot")){
-   byId("modal").close();
-   byId("content").replaceChildren();
+ if($("pbAdminRoot")){
+  $("modal").close();
+  $("content").replaceChildren();
  }
 
 }
@@ -448,56 +675,65 @@ async function checkOwner(){
 
  removeAdmin();
 
- const request=adminSession;
+ const request = adminSession;
 
  try{
 
- const {data:{user},error}=await pb.auth.getUser();
+  const {data:{user},error} =
+  await pb.auth.getUser();
 
- if(error||!user)return;
+  if(error || !user)return;
 
- const result=await pb.from("user_roles")
- .select("role,is_banned")
- .eq("user_id",user.id)
- .single();
+  const result = await pb.from("user_roles")
+  .select("role,is_banned")
+  .eq("user_id",user.id)
+  .single();
 
- if(request!==adminSession)return;
+  if(request !== adminSession)return;
 
- if(result.error||
- !result.data||
- result.data.role!=="OWNER"||
- result.data.is_banned){
+  if(
+   result.error ||
+   !result.data ||
+   result.data.role !== "OWNER" ||
+   result.data.is_banned
+  ){
    return;
- }
+  }
 
- const nav=document.querySelector("nav");
+  ownerId = user.id;
 
- if(!nav||byId("pbAdminButton"))return;
+  const nav = document.querySelector("nav");
 
- const button=document.createElement("button");
+  if(!nav || $("pbAdminButton"))return;
 
- button.id="pbAdminButton";
+  const button = document.createElement("button");
 
- button.innerHTML=`
- <svg viewBox="0 0 24 24">
- ${adminIcons.crown}
- </svg>
- Адмін
- `;
+  button.id = "pbAdminButton";
+  button.type = "button";
 
- button.addEventListener("click",()=>{
+  button.innerHTML = `
+   <svg viewBox="0 0 24 24">
+   ${icons.crown}
+   </svg>
+   Адмін
+  `;
 
- adminPage=0;
- adminSearch="";
- openAdmin();
+  button.onclick = ()=>{
 
- });
+   adminPage = 0;
+   adminSearch = "";
 
- nav.insertBefore(button,nav.lastElementChild);
+   openAdmin();
+
+  };
+
+  nav.insertBefore(button,nav.lastElementChild);
 
  }catch(error){
 
- console.warn("Не вдалося перевірити роль адміністратора");
+  console.warn(
+   "Не вдалося перевірити роль власника"
+  );
 
  }
 
@@ -505,203 +741,235 @@ async function checkOwner(){
 
 async function openAdmin(){
 
- const request=adminSession;
+ if(!ownerId)return;
+
+ const request = ++screenRequest;
+ const session = adminSession;
+
+ listRequest++;
 
  show(`
- <div id="pbAdminRoot" class="pb-admin">
- <div class="pb-admin-loading"></div>
- <div class="pb-admin-empty">
- Завантаження статистики...
- </div>
- </div>
+  <div id="pbAdminRoot" class="pb-admin">
+
+   <div class="pb-admin-loading"></div>
+
+   <div class="pb-admin-empty">
+   Завантаження статистики...
+   </div>
+
+  </div>
  `);
 
  try{
 
- const {data,error}=await pb.rpc("owner_statistics");
+  const {data,error} =
+  await pb.rpc("owner_statistics");
 
- if(error)throw error;
+  if(error)throw error;
 
- if(request!==adminSession||
- !byId("pbAdminRoot")||
- !byId("modal").open)return;
+  if(
+   request !== screenRequest ||
+   session !== adminSession ||
+   !$("pbAdminRoot") ||
+   !$("modal").open
+  )return;
 
- show(`
- <div id="pbAdminRoot" class="pb-admin">
+  show(`
 
- <div class="pb-admin-label">
- OWNER ACCESS
- </div>
+   <div id="pbAdminRoot" class="pb-admin">
 
- <div class="pb-admin-title">
- PEPE <span>CONTROL</span>
- </div>
+    <div class="pb-admin-label">
+    OWNER ACCESS
+    </div>
 
- <div class="pb-admin-banner">
+    <div class="pb-admin-title">
+    PEPE <span>CONTROL</span>
+    </div>
 
- <small>Загальна кількість Pepe Coin</small>
+    <div class="pb-admin-banner">
 
- <strong>
- ${number(data.total_coins)} PC
- </strong>
+     <small>Загальна кількість Pepe Coin</small>
 
- </div>
+     <strong>
+     ${number(data.total_coins)} PC
+     </strong>
 
- <div class="pb-admin-grid">
+    </div>
 
- ${adminCard(
- "Гравців",
- data.total_players,
- "#65f69b",
- "users"
- )}
+    <div class="pb-admin-grid">
 
- ${adminCard(
- "Нових за 24 год",
- data.new_players_24h,
- "#60ceff",
- "newusers"
- )}
+     ${card(
+      "Гравців",
+      data.total_players,
+      "#65f69b",
+      "users"
+     )}
 
- ${adminCard(
- "Участей в іграх",
- data.total_games,
- "#bf92ff",
- "games"
- )}
+     ${card(
+      "Нових за 24 год",
+      data.new_players_24h,
+      "#60ceff",
+      "newusers"
+     )}
 
- ${adminCard(
- "VIP-гравців",
- data.vip_players,
- "#ffdc68",
- "vip"
- )}
+     ${card(
+      "Участей в іграх",
+      data.total_games,
+      "#bf92ff",
+      "games"
+     )}
 
- ${adminCard(
- "Заблоковано",
- data.banned_players,
- "#ff788d",
- "banned"
- )}
+     ${card(
+      "VIP-гравців",
+      data.vip_players,
+      "#ffdc68",
+      "vip"
+     )}
 
- ${adminCard(
- "Адміністрація",
- data.admins,
- "#ffad64",
- "crown"
- )}
+     ${card(
+      "Заблоковано",
+      data.banned_players,
+      "#ff788d",
+      "banned"
+     )}
 
- </div>
+     ${card(
+      "Адміністрація",
+      data.admins,
+      "#ffad64",
+      "crown"
+     )}
 
- <div class="pb-admin-section">
+    </div>
 
- Гравці
+    <div class="pb-admin-section">
 
- <button class="pb-admin-refresh"
- id="pbRefresh">
- Оновити
- </button>
+     Гравці
 
- </div>
+     <button
+      type="button"
+      class="pb-admin-refresh"
+      id="pbRefresh">
+      Оновити
+     </button>
 
- <form class="pb-admin-search" id="pbSearchForm">
+    </div>
 
- <input
- id="pbSearchInput"
- maxlength="80"
- placeholder="Нікнейм або ID">
+    <form class="pb-admin-search"
+     id="pbSearchForm">
 
- <button type="submit">Знайти</button>
+     <input
+      id="pbSearchInput"
+      maxlength="80"
+      placeholder="Нікнейм або ID">
 
- </form>
+     <button type="submit">
+      Знайти
+     </button>
 
- <div id="pbPlayerList"></div>
+    </form>
 
- <div class="pb-admin-pages">
+    <div id="pbPlayerList"></div>
 
- <button id="pbPrevious">
- Назад
- </button>
+    <div class="pb-admin-pages">
 
- <span id="pbPageNumber"></span>
+     <button type="button" id="pbPrevious">
+      Назад
+     </button>
 
- <button id="pbNext">
- Далі
- </button>
+     <span id="pbPageNumber"></span>
 
- </div>
+     <button type="button" id="pbNext">
+      Далі
+     </button>
 
- <div class="pb-admin-mini">
- PEPE BATTLE • OWNER PANEL 0.3
- </div>
+    </div>
 
- </div>
- `);
+    <div class="pb-admin-mini">
+     PEPE BATTLE • OWNER PANEL ${version}
+    </div>
 
- byId("pbSearchInput").value=adminSearch;
+   </div>
 
- byId("pbRefresh").onclick=openAdmin;
+  `);
 
- byId("pbSearchForm").onsubmit=e=>{
+  $("pbSearchInput").value = adminSearch;
 
- e.preventDefault();
+  $("pbRefresh").onclick = openAdmin;
 
- adminSearch=byId("pbSearchInput").value.trim();
+  $("pbSearchForm").onsubmit = event=>{
 
- adminPage=0;
+   event.preventDefault();
 
- loadPlayers();
+   adminSearch = $("pbSearchInput").value.trim();
 
- };
+   adminPage = 0;
 
- byId("pbPrevious").onclick=()=>{
+   loadPlayers();
 
- if(adminPage>0){
- adminPage--;
- loadPlayers();
- }
+  };
 
- };
+  $("pbPrevious").onclick = ()=>{
 
- byId("pbNext").onclick=()=>{
+   if(adminPage > 0){
 
- adminPage++;
- loadPlayers();
+    adminPage--;
 
- };
+    loadPlayers();
 
- await loadPlayers();
+   }
+
+  };
+
+  $("pbNext").onclick = ()=>{
+
+   adminPage++;
+
+   loadPlayers();
+
+  };
+
+  $("modal").scrollTop = 0;
+
+  await loadPlayers();
 
  }catch(error){
 
- if(request!==adminSession)return;
+  if(
+   request !== screenRequest ||
+   session !== adminSession ||
+   !$("pbAdminRoot") ||
+   !$("modal").open
+  )return;
 
- if(!byId("pbAdminRoot"))return;
+  show(`
 
- show(`
- <div id="pbAdminRoot" class="pb-admin">
+   <div id="pbAdminRoot" class="pb-admin">
 
- <div class="pb-admin-title">
- OWNER PANEL
- </div>
+    <div class="pb-admin-title">
+     OWNER PANEL
+    </div>
 
- <div class="pb-admin-error">
- Не вдалося завантажити статистику.
- </div>
+    <div class="pb-admin-error">
+     Не вдалося завантажити статистику.
+    </div>
 
- <p id="pbAdminErrorCode"></p>
+    <p id="pbAdminErrorCode"></p>
 
- <button class="pb-admin-back" id="pbRetry">
- Спробувати ще раз
- </button>
+    <button type="button"
+     class="pb-admin-back"
+     id="pbRetry">
+     Спробувати ще раз
+    </button>
 
- </div>
- `);
+   </div>
 
- byId("pbAdminErrorCode").textContent=
- "Код помилки: "+(error.code||"NETWORK");
+  `);
 
- byId("pbRetry").onclick=openAdmin;
+  $("pbAdminErrorCode").textContent =
+  "Код помилки: " + (error.code || "NETWORK");
+
+  $("pbRetry").onclick = openAdmin;
 
  }
 
@@ -709,296 +977,973 @@ async function openAdmin(){
 
 async function loadPlayers(){
 
- const list=byId("pbPlayerList");
+ const list = $("pbPlayerList");
 
  if(!list)return;
 
- const request=++listRequest;
- const session=adminSession;
+ const request = ++listRequest;
+ const session = adminSession;
 
- list.innerHTML=`
- <div class="pb-admin-loading"></div>
+ list.innerHTML = `
+  <div class="pb-admin-loading"></div>
  `;
 
- byId("pbNext").disabled=true;
-
- byId("pbPrevious").disabled=true;
+ $("pbNext").disabled = true;
+ $("pbPrevious").disabled = true;
 
  try{
 
- const {data,error}=await pb.rpc("owner_players",{
+  const {data,error} =
+  await pb.rpc("owner_players",{
 
- search_text:adminSearch,
+   search_text:adminSearch,
+   page_number:adminPage
 
- page_number:adminPage
+  });
 
- });
+  if(error)throw error;
 
- if(error)throw error;
+  if(
+   request !== listRequest ||
+   session !== adminSession ||
+   !list.isConnected
+  )return;
 
- if(request!==listRequest||
- session!==adminSession||
- !list.isConnected)return;
+  list.replaceChildren();
 
- list.replaceChildren();
+  $("pbPageNumber").textContent =
+  "Сторінка " + (adminPage + 1);
 
- byId("pbPageNumber").textContent=
- "Сторінка "+(adminPage+1);
+  $("pbPrevious").disabled = adminPage === 0;
 
- byId("pbPrevious").disabled=adminPage===0;
+  $("pbNext").disabled = data.length < 30;
 
- byId("pbNext").disabled=data.length<30;
+  if(!data.length){
 
- if(!data.length){
+   list.innerHTML = `
+    <div class="pb-admin-empty">
+     Гравців не знайдено
+    </div>
+   `;
 
- list.innerHTML=`
- <div class="pb-admin-empty">
- Гравців не знайдено
- </div>
- `;
+   return;
 
- return;
+  }
 
- }
+  for(const player of data){
 
- for(const player of data){
+   const item = document.createElement("div");
 
- const item=document.createElement("div");
+   item.className = "pb-player";
 
- item.className="pb-player";
+   item.innerHTML = `
 
- item.innerHTML=`
+    <div class="pb-player-avatar">
 
- <div class="pb-player-avatar">
+     <svg viewBox="0 0 120 120">
+      <use href="#frog"></use>
+     </svg>
 
- <svg viewBox="0 0 120 120">
- <use href="#frog"></use>
- </svg>
+    </div>
 
- </div>
+    <div class="pb-player-info">
 
- <div class="pb-player-info">
+     <div class="pb-player-name"></div>
+     <div class="pb-player-money"></div>
+     <div class="pb-player-role"></div>
 
- <div class="pb-player-name"></div>
+    </div>
 
- <div class="pb-player-money"></div>
+    <button type="button"
+     class="pb-player-open"
+     aria-label="Керування гравцем">
+     ›
+    </button>
 
- <div class="pb-player-role"></div>
+   `;
 
- </div>
+   const name =
+   item.querySelector(".pb-player-name");
 
- <button class="pb-player-open"
- aria-label="Відкрити картку гравця">
- ›
- </button>
+   name.textContent = player.player_name;
 
- `;
+   item.querySelector(".pb-player-money")
+   .textContent =
+   number(player.player_balance) + " PC";
 
- const name=item.querySelector(".pb-player-name");
+   const role =
+   item.querySelector(".pb-player-role");
 
- name.textContent=player.player_name;
+   role.textContent =
+   player.player_role +
+   " • LVL " +
+   player.player_level;
 
- item.querySelector(".pb-player-money")
- .textContent=number(player.player_balance)+" PC";
+   if(player.player_role === "OWNER"){
 
- const role=item.querySelector(".pb-player-role");
+    name.style.color = "#ffdc68";
+    role.style.color = "#ffdc68";
 
- role.textContent=player.player_role+
- " • LVL "+player.player_level;
+   }
 
- if(player.player_role==="OWNER"){
+   if(player.player_role === "VIP"){
 
- name.style.color="#ffdc68";
- role.style.color="#ffdc68";
+    role.style.color = "#c898ff";
 
- }
+   }
 
- if(player.player_role==="VIP"){
+   if(player.banned){
 
- role.style.color="#c898ff";
+    role.textContent = "ЗАБЛОКОВАНО";
+    role.style.color = "#ff788d";
 
- }
+   }
 
- if(player.banned){
+   item.querySelector("button").onclick = ()=>{
+    openPlayer(player);
+   };
 
- role.textContent="ЗАБЛОКОВАНО";
- role.style.color="#ff788d";
+   list.appendChild(item);
 
- }
-
- item.querySelector("button").onclick=()=>{
- openPlayer(player);
- };
-
- list.appendChild(item);
-
- }
+  }
 
  }catch(error){
 
- if(request!==listRequest||
- session!==adminSession||
- !list.isConnected)return;
+  if(
+   request !== listRequest ||
+   session !== adminSession ||
+   !list.isConnected
+  )return;
 
- list.textContent=
- "Помилка завантаження гравців: "+
- (error.code||"NETWORK");
+  list.textContent =
+  "Помилка завантаження гравців: " +
+  (error.code || "NETWORK");
 
- byId("pbPrevious").disabled=adminPage===0;
+  $("pbPrevious").disabled = adminPage === 0;
 
  }
 
 }
+
+// PLAYER CONTROL
 
 function openPlayer(player){
 
+ if(!ownerId)return;
+
  listRequest++;
+ screenRequest++;
 
  show(`
- <div id="pbAdminRoot" class="pb-admin">
 
- <div class="pb-admin-label">
- PLAYER INFO
- </div>
+  <div id="pbAdminRoot" class="pb-admin">
 
- <div class="pb-profile">
+   <div class="pb-admin-label">
+    PLAYER CONTROL
+   </div>
 
- ${pbLogo()}
+   <div class="pb-profile">
 
- <div class="pb-name" id="pbSelectedName"></div>
+    ${pbLogo()}
 
- <div class="pb-role" id="pbSelectedRole"></div>
+    <div class="pb-name"
+     id="pbSelectedName"></div>
 
- <div class="pb-admin-id" id="pbSelectedId"></div>
+    <div class="pb-role"
+     id="pbSelectedRole"></div>
 
- <div class="pb-wallet">
+    <div class="pb-admin-id"
+     id="pbSelectedId"></div>
 
- Баланс гравця
+    <div class="pb-wallet">
 
- <strong>
- ${number(player.player_balance)} PC
- </strong>
+     Баланс гравця
 
- </div>
+     <strong id="pbPlayerWallet">
+      ${number(player.player_balance)} PC
+     </strong>
 
- <div class="pb-stat">
+    </div>
 
- Рівень
+    <div class="pb-stat">
 
- <b>${number(player.player_level)}</b>
+     Рівень
 
- </div>
+     <b>${number(player.player_level)}</b>
 
- <div class="pb-stat">
+    </div>
 
- Досвід
+    <div class="pb-stat">
 
- <b>${number(player.player_xp)} XP</b>
+     Досвід
 
- </div>
+     <b>${number(player.player_xp)} XP</b>
 
- <div class="pb-stat">
+    </div>
 
- Зіграно раундів
+    <div class="pb-stat">
 
- <b>${number(player.games)}</b>
+     Зіграно раундів
 
- </div>
+     <b>${number(player.games)}</b>
 
- <div class="pb-stat">
+    </div>
 
- Перемоги
+    <div class="pb-stat">
 
- <b>${number(player.victories)}</b>
+     Перемоги
 
- </div>
+     <b>${number(player.victories)}</b>
 
- <div class="pb-stat">
+    </div>
 
- Поразки
+    <div class="pb-stat">
 
- <b>${number(player.defeats)}</b>
+     Поразки
 
- </div>
+     <b>${number(player.defeats)}</b>
 
- <div class="pb-stat">
+    </div>
 
- Статус
+    <div class="pb-stat">
 
- <b style="color:${
- player.banned?"#ff788d":"#65f69b"
- }">
+     Статус
 
- ${player.banned?"Заблоковано":"Активний"}
+     <b style="color:${
+      player.banned ? "#ff788d" : "#65f69b"
+     }">
 
- </b>
+     ${player.banned ? "Заблоковано" : "Активний"}
 
- </div>
+     </b>
 
- <div class="pb-stat">
+    </div>
 
- Реєстрація
+    <div class="pb-stat">
 
- <b>
- ${new Date(player.registered)
- .toLocaleDateString("uk-UA")}
- </b>
+     Реєстрація
 
- </div>
+     <b id="pbRegistration"></b>
 
- <button class="pb-admin-back" id="pbBackToList">
+    </div>
 
- Повернутися до списку
+    <div class="pb-coin-panel"
+     id="pbCoinPanel">
 
- </button>
+     <div class="pb-coin-title">
 
- <div class="pb-admin-mini">
- Режим перегляду • OWNER
- </div>
+      <svg viewBox="0 0 24 24">
+       ${icons.coins}
+      </svg>
 
- </div>
- </div>
+      Керування балансом
+
+     </div>
+
+     <div class="pb-coin-modes">
+
+      <button type="button"
+       id="pbCoinAdd"
+       class="active">
+       + Видати
+      </button>
+
+      <button type="button"
+       id="pbCoinRemove">
+       − Забрати
+      </button>
+
+     </div>
+
+     <label class="pb-coin-label"
+      for="pbCoinAmount">
+      Сума Pepe Coin
+     </label>
+
+     <input
+      type="text"
+      inputmode="numeric"
+      id="pbCoinAmount"
+      class="pb-coin-input"
+      maxlength="10"
+      autocomplete="off"
+      placeholder="Введіть суму">
+
+     <div class="pb-coin-quick">
+
+      <button type="button"
+       data-coins="1000">1K</button>
+
+      <button type="button"
+       data-coins="10000">10K</button>
+
+      <button type="button"
+       data-coins="100000">100K</button>
+
+      <button type="button"
+       data-coins="1000000">1M</button>
+
+     </div>
+
+     <div class="pb-coin-limit">
+      Ліміт: 1 000 000 000 PC за операцію
+     </div>
+
+     <label class="pb-coin-label"
+      for="pbCoinReason">
+      Причина операції
+     </label>
+
+     <textarea
+      id="pbCoinReason"
+      class="pb-coin-input"
+      maxlength="200"
+      placeholder="Наприклад: нагорода за турнір"
+     ></textarea>
+
+     <div class="pb-coin-preview">
+
+      <div>
+       Поточний баланс
+       <strong id="pbCoinCurrent"></strong>
+      </div>
+
+      <div>
+       Новий баланс ≈
+       <strong id="pbCoinNew"></strong>
+      </div>
+
+     </div>
+
+     <button type="button"
+      class="pb-coin-submit"
+      id="pbCoinConfirm">
+      Видати Pepe Coin
+     </button>
+
+     <div class="pb-coin-result"
+      id="pbCoinResult"
+      role="status"
+      aria-live="polite"></div>
+
+    </div>
+
+    <button type="button"
+     class="pb-admin-back"
+     id="pbBackToList">
+     Повернутися до списку
+    </button>
+
+    <div class="pb-admin-mini">
+     PEPE CONTROL ${version} • OWNER
+    </div>
+
+   </div>
+
+  </div>
+
  `);
 
- byId("pbSelectedName").textContent=
+ $("pbSelectedName").textContent =
  player.player_name;
 
- byId("pbSelectedRole").textContent=
+ $("pbSelectedRole").textContent =
  player.player_role;
 
- byId("pbSelectedId").textContent=
- "ID: "+player.player_id;
+ $("pbSelectedId").textContent =
+ "ID: " + player.player_id;
 
- if(player.player_role==="OWNER"){
+ $("pbRegistration").textContent =
+ new Date(player.registered)
+ .toLocaleDateString("uk-UA");
 
- byId("pbSelectedRole").classList.add("pb-owner");
+ if(player.player_role === "OWNER"){
+
+  $("pbSelectedRole")
+  .classList.add("pb-owner");
 
  }
 
- byId("pbBackToList").onclick=openAdmin;
+ $("pbBackToList").onclick = openAdmin;
 
- byId("modal").scrollTop=0;
+ setupCoins(player);
+
+ $("modal").scrollTop = 0;
 
 }
 
-pb.auth.onAuthStateChange((event)=>{
+// COIN MANAGEMENT
 
- if(event==="SIGNED_OUT"){
+function setupCoins(player){
 
- removeAdmin();
+ const session = adminSession;
+ const screen = screenRequest;
+ const target = player.player_id;
+
+ const panel = $("pbCoinPanel");
+
+ const addButton = $("pbCoinAdd");
+ const removeButton = $("pbCoinRemove");
+
+ const amountInput = $("pbCoinAmount");
+ const reasonInput = $("pbCoinReason");
+
+ const submitButton = $("pbCoinConfirm");
+ const resultBox = $("pbCoinResult");
+
+ const currentBox = $("pbCoinCurrent");
+ const newBox = $("pbCoinNew");
+
+ const backButton = $("pbBackToList");
+
+ const quickButtons =
+ panel.querySelectorAll("[data-coins]");
+
+ const storageKey =
+ "pb_coin_pending_" + ownerId + "_" + target;
+
+ let balance = Number(player.player_balance);
+
+ let mode = 1;
+ let busy = false;
+ let finished = false;
+ let pending = null;
+
+ function isOpen(){
+
+  return panel.isConnected &&
+  session === adminSession &&
+  screen === screenRequest &&
+  $("modal").open;
+
+ }
+
+ function message(text,type){
+
+  resultBox.textContent = text;
+
+  resultBox.className =
+  "pb-coin-result " + type;
+
+ }
+
+ function amount(){
+
+  const value = amountInput.value.trim();
+
+  if(!/^[0-9]+$/.test(value)){
+   return null;
+  }
+
+  const sum = Number(value);
+
+  if(
+   !Number.isSafeInteger(sum) ||
+   sum < 1 ||
+   sum > 1000000000
+  ){
+   return null;
+  }
+
+  return sum;
+
+ }
+
+ function lockFields(locked){
+
+  addButton.disabled = locked;
+  removeButton.disabled = locked;
+
+  amountInput.disabled = locked;
+  reasonInput.disabled = locked;
+
+  quickButtons.forEach(button=>{
+   button.disabled = locked;
+  });
+
+ }
+
+ function preview(){
+
+  const sum = amount() || 0;
+
+  const nextBalance = balance + mode * sum;
+
+  currentBox.textContent =
+  number(balance) + " PC";
+
+  newBox.textContent =
+  number(nextBalance) + " PC";
+
+  newBox.style.color =
+  mode === -1 ? "#ff788d" : "#65f69b";
+
+  addButton.classList.toggle(
+   "active",mode === 1
+  );
+
+  removeButton.classList.toggle(
+   "active",mode === -1
+  );
+
+  submitButton.classList.toggle(
+   "danger",mode === -1
+  );
+
+  if(!busy && !finished){
+
+   submitButton.textContent =
+   pending
+   ? "Повторити запит"
+   : mode === 1
+   ? "Видати Pepe Coin"
+   : "Забрати Pepe Coin";
+
+  }
+
+ }
+
+ addButton.onclick = ()=>{
+
+  if(busy || finished || pending)return;
+
+  mode = 1;
+
+  message("","");
+
+  preview();
+
+ };
+
+ removeButton.onclick = ()=>{
+
+  if(busy || finished || pending)return;
+
+  mode = -1;
+
+  message("","");
+
+  preview();
+
+ };
+
+ amountInput.oninput = ()=>{
+
+  message("","");
+
+  preview();
+
+ };
+
+ quickButtons.forEach(button=>{
+
+  button.onclick = ()=>{
+
+   if(busy || finished || pending)return;
+
+   amountInput.value = button.dataset.coins;
+
+   message("","");
+
+   preview();
+
+  };
+
+ });
+
+ try{
+
+  const saved =
+  sessionStorage.getItem(storageKey);
+
+  if(saved){
+
+   const request = JSON.parse(saved);
+
+   if(
+    request.p_target !== target ||
+    !Number.isSafeInteger(request.p_amount) ||
+    request.p_amount === 0 ||
+    Math.abs(request.p_amount) > 1000000000 ||
+    typeof request.p_reason !== "string" ||
+    typeof request.p_request_id !== "string"
+   ){
+    throw new Error("Invalid request");
+   }
+
+   pending = request;
+
+   mode = request.p_amount > 0 ? 1 : -1;
+
+   amountInput.value =
+   String(Math.abs(request.p_amount));
+
+   reasonInput.value = request.p_reason;
+
+   lockFields(true);
+
+   message(
+    "Є незавершена операція. Повтори запит із тим самим ID.",
+    "wait"
+   );
+
+  }
+
+ }catch(error){
+
+  lockFields(true);
+
+  submitButton.disabled = true;
+
+  message(
+   "Не вдалося перевірити незавершені операції.",
+   "error"
+  );
+
+ }
+
+ preview();
+
+ submitButton.onclick = async ()=>{
+
+  if(busy || finished || !isOpen())return;
+
+  const sum = amount();
+
+  const reason = reasonInput.value.trim();
+
+  if(!pending){
+
+   if(!sum){
+
+    message(
+     "Введи цілу суму від 1 до 1 000 000 000 PC.",
+     "error"
+    );
+
+    return;
+
+   }
+
+   if(reason.length < 3 || reason.length > 200){
+
+    message(
+     "Причина повинна містити від 3 до 200 символів.",
+     "error"
+    );
+
+    return;
+
+   }
+
+   if(
+    !Number.isSafeInteger(balance) ||
+    balance < 0 ||
+    !target
+   ){
+
+    message(
+     "Онови список гравців і спробуй ще раз.",
+     "error"
+    );
+
+    return;
+
+   }
+
+   if(mode === -1 && sum > balance){
+
+    message(
+     "У гравця недостатньо Pepe Coin.",
+     "error"
+    );
+
+    return;
+
+   }
+
+   if(!Number.isSafeInteger(balance + sum * mode)){
+
+    message(
+     "Перевищено максимальний баланс.",
+     "error"
+    );
+
+    return;
+
+   }
+
+  }
+
+  const accepted = window.confirm(
+
+   (pending
+    ? "Повторити незавершений запит?"
+    : "Підтвердити операцію?") +
+
+   "\n\nГравець: " + player.player_name +
+
+   "\nДія: " +
+   (mode === 1 ? "Видати" : "Забрати") +
+
+   "\nСума: " + number(sum) + " PC" +
+
+   "\nПричина: " + reason
+
+  );
+
+  if(!accepted)return;
+
+  busy = true;
+
+  lockFields(true);
+
+  submitButton.disabled = true;
+  backButton.disabled = true;
+
+  submitButton.textContent = "Обробка...";
+
+  message(
+   "Очікуємо відповідь сервера...",
+   "wait"
+  );
+
+  try{
+
+   if(!pending){
+
+    const request = {
+
+     p_target:target,
+
+     p_amount:sum * mode,
+
+     p_reason:reason,
+
+     p_request_id:crypto.randomUUID()
+
+    };
+
+    sessionStorage.setItem(
+     storageKey,
+     JSON.stringify(request)
+    );
+
+    pending = request;
+
+   }
+
+   const {data,error} = await pb.rpc(
+    "owner_change_coins",
+    pending
+   );
+
+   if(error){
+
+    const messages = {
+
+     "Access denied":
+     "Недостатньо прав для операції.",
+
+     "Player not found":
+     "Гравця або гаманець не знайдено.",
+
+     "Insufficient balance":
+     "Недостатньо PC на серверному балансі.",
+
+     "Invalid amount":
+     "Некоректна сума.",
+
+     "Invalid reason":
+     "Некоректна причина.",
+
+     "Balance limit exceeded":
+     "Перевищено максимальний баланс.",
+
+     "Invalid request":
+     "Некоректний запит.",
+
+     "Invalid wallet balance":
+     "Некоректний баланс гаманця.",
+
+     "Multiple wallets found":
+     "Знайдено декілька гаманців."
+
+    };
+
+    if(
+     Object.prototype.hasOwnProperty.call(
+      messages,error.message
+     )
+    ){
+
+     sessionStorage.removeItem(storageKey);
+
+     pending = null;
+
+     if(isOpen()){
+
+      message(
+       messages[error.message],
+       "error"
+      );
+
+     }
+
+     return;
+
+    }
+
+    throw error;
+
+   }
+
+   if(
+    !data ||
+    data.success !== true ||
+    data.balance == null ||
+    !Number.isSafeInteger(Number(data.balance))
+   ){
+    throw new Error("Invalid response");
+   }
+
+   sessionStorage.removeItem(storageKey);
+
+   pending = null;
+
+   finished = true;
+
+   if(!isOpen())return;
+
+   if(data.duplicate){
+
+    message(
+     "Операцію вже виконано раніше. Повторного нарахування немає. Онови список гравців.",
+     "success"
+    );
+
+   }else{
+
+    balance = Number(data.balance);
+
+    player.player_balance = balance;
+
+    $("pbPlayerWallet").textContent =
+    number(balance) + " PC";
+
+    currentBox.textContent =
+    number(balance) + " PC";
+
+    newBox.textContent =
+    number(balance) + " PC";
+
+    newBox.style.color = "#65f69b";
+
+    message(
+
+     "✓ " +
+
+     (mode === 1 ? "Видано " : "Списано ") +
+
+     number(sum) +
+
+     " PC. Баланс після операції: " +
+
+     number(balance) +
+
+     " PC.",
+
+     "success"
+
+    );
+
+   }
+
+   submitButton.textContent =
+   "Операцію виконано ✓";
+
+   backButton.textContent =
+   "Повернутися та оновити список";
+
+  }catch(error){
+
+   if(!isOpen())return;
+
+   const code = error.code || "NETWORK";
+
+   message(
+
+    pending
+
+    ? "Результат не підтверджено. Код: " +
+      code +
+      ". Повтори цей самий запит."
+
+    : "Не вдалося підготувати операцію.",
+
+    "error"
+
+   );
+
+  }finally{
+
+   busy = false;
+
+   if(isOpen()){
+
+    backButton.disabled = false;
+
+    if(!finished){
+
+     lockFields(Boolean(pending));
+
+     submitButton.disabled = false;
+
+     preview();
+
+    }
+
+   }
+
+  }
+
+ };
+
+}
+
+// AUTHORIZATION
+
+pb.auth.onAuthStateChange((event,session)=>{
+
+ if(event === "SIGNED_OUT"){
+
+  removeAdmin();
 
  }else if(
- event==="SIGNED_IN"||
- event==="INITIAL_SESSION"||
- event==="USER_UPDATED"
+  event === "SIGNED_IN" ||
+  event === "INITIAL_SESSION" ||
+  event === "USER_UPDATED"
  ){
 
- setTimeout(checkOwner,0);
+  if(
+   event === "SIGNED_IN" &&
+   ownerId &&
+   session?.user?.id === ownerId &&
+   $("pbAdminButton")
+  ){
+   return;
+  }
+
+  setTimeout(checkOwner,0);
 
  }
 
 });
 
-console.log("Pepe Battle Owner Panel 0.3 loaded");
+console.log(
+ "PEPE BATTLE — OWNER PANEL " +
+ version +
+ " loaded"
+);
 
 })();
