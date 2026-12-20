@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e13">
+<title>Pepe Battle</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap"
+rel="stylesheet">
+
+<style>
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent
+}
+:root{
+ --green:#65f69b;
+ --bg:#090e13;
+ --panel:#141d26;
+ --muted:#8b9aab;
+}
+body{
+ margin:0;
+ color:#f2f6ff;
+ background:var(--bg);
+ font-family:Manrope,Arial,sans-serif;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:-1;
+ background:
+ radial-gradient(ellipse at 15% 10%,#12362980,transparent 45%),
+ radial-gradient(ellipse at 95% 60%,#24194355,transparent 50%);
+ pointer-events:none;
+}
+button,input{
+ font:inherit;
+}
+button{
+ cursor:pointer;
+ border:0;
+ color:inherit;
+ transition:.2s;
+}
+button:active{
+ transform:scale(.96);
+}
+button:disabled{
+ opacity:.5;
+ cursor:default;
+}
+header{
+ position:sticky;
+ top:0;
+ z-index:10;
+ background:#0c141bee;
+ backdrop-filter:blur(20px);
+ border-bottom:1px solid #ffffff0c;
+}
+.header{
+ max-width:1100px;
+ margin:auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:14px;
+ gap:8px;
+}
+.brand{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ font-size:17px;
+ font-weight:800;
+ letter-spacing:-.5px;
+ line-height:1.05;
+}
+.brand b{color:var(--green)}
+.logo{
+ width:43px;
+ height:43px;
+ filter:drop-shadow(0 0 12px #52ff8533);
+}
+.wallet{
+ background:#19252c;
+ border:1px solid #314339;
+ border-radius:14px;
+ padding:9px 12px;
+ display:flex;
+ align-items:center;
+ gap:7px;
+ font-size:13px;
+ font-weight:800;
+}
+.coin{
+ display:inline-grid;
+ place-items:center;
+ width:25px;
+ height:25px;
+ border-radius:50%;
+ background:linear-gradient(145deg,#e5ff88,#4be884);
+ color:#11602d;
+ border:2px solid #b5ffb2;
+ font-size:11px;
+ font-weight:900;
+ box-shadow:0 0 15px #41ff7e30;
+}
+main{
+ max-width:1100px;
+ margin:auto;
+ padding:16px 15px 110px;
+}
+.hero{
+ position:relative;
+ overflow:hidden;
+ min-height:205px;
+ border-radius:23px;
+ border:1px solid #3dc77650;
+ background:
+ radial-gradient(circle at 85% 40%,#31d97760,transparent 43%),
+ linear-gradient(120deg,#122a24,#0f4b34);
+ padding:24px 20px;
+ isolation:isolate;
+}
+.hero:before{
+ content:"";
+ position:absolute;
+ inset:0;
+ opacity:.14;
+ background-image:
+ linear-gradient(#84ffc250 1px,transparent 1px),
+ linear-gradient(90deg,#84ffc250 1px,transparent 1px);
+ background-size:24px 24px;
+ transform:rotate(-15deg) scale(1.5);
+ z-index:-1;
+}
+.hero .mascot{
+ position:absolute;
+ width:44%;
+ max-width:230px;
+ right:-4%;
+ top:15%;
+ z-index:-1;
+ filter:drop-shadow(0 20px 20px #001b17);
+ animation:float 4s ease-in-out infinite;
+}
+@keyframes float{
+ 0%,100%{transform:translateY(0) rotate(5deg)}
+ 50%{transform:translateY(-9px) rotate(-3deg)}
+}
+.tag{
+ display:inline-block;
+ padding:6px 10px;
+ background:#60f79a26;
+ color:#8dffb5;
+ font-size:10px;
+ font-weight:800;
+ border-radius:7px;
+ letter-spacing:1.2px;
+}
+.hero h1{
+ font-size:clamp(25px,6vw,42px);
+ letter-spacing:-1.2px;
+ margin:12px 0 5px;
+ line-height:1.12;
+}
+.hero p{
+ color:#b4d6c3;
+ font-size:12px;
+ max-width:62%;
+ margin:9px 0 19px;
+}
+.primary{
+ background:linear-gradient(135deg,#94ffad,#3ce786);
+ color:#082519;
+ font-size:14px;
+ font-weight:800;
+ border-radius:12px;
+ padding:13px 20px;
+ box-shadow:0 6px 20px #39ec7530;
+}
+.primary:hover{
+ box-shadow:0 0 24px #39ec7560;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:8px;
+ margin:15px 0 25px;
+}
+.stat{
+ border-radius:14px;
+ background:#141e27;
+ padding:13px 5px;
+ text-align:center;
+ border:1px solid #ffffff08;
+}
+.stat strong{
+ display:block;
+ font-size:16px;
+ color:#e6f4ff;
+}
+.stat small{
+ font-size:10px;
+ color:var(--muted);
+}
+.title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:15px;
+}
+h2{
+ font-size:19px;
+ margin:0;
+ letter-spacing:-.5px;
+}
+.title span{
+ background:#1c2935;
+ color:#9fafc0;
+ padding:5px 10px;
+ font-size:12px;
+ border-radius:8px;
+}
+.filters{
+ display:flex;
+ gap:8px;
+ overflow:auto;
+ scrollbar-width:none;
+ margin-bottom:15px;
+}
+.filters button{
+ background:#15202b;
+ color:#90a1b3;
+ padding:10px 17px;
+ border-radius:10px;
+ white-space:nowrap;
+ font-size:12px;
+ font-weight:700;
+}
+.filters button.active{
+ background:#60ee9725;
+ color:var(--green);
+}
+.games{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+.game{
+ position:relative;
+ overflow:hidden;
+ border-radius:19px;
+ padding:0;
+ text-align:left;
+ background:#151e29;
+ border:1px solid #ffffff0d;
+ animation:appear .5s both;
+ transition:transform .3s,border-color .3s;
+}
+.game:hover{
+ transform:translateY(-5px);
+ border-color:var(--accent);
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(17px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.art{
+ height:135px;
+ position:relative;
+ display:grid;
+ place-items:center;
+ background:
+ radial-gradient(ellipse at center,var(--glow),transparent 75%),
+ linear-gradient(145deg,#182433,#0e1620);
+ overflow:hidden;
+}
+.art:before,.art:after{
+ content:"";
+ position:absolute;
+ width:100px;
+ height:100px;
+ border:1px solid var(--accent);
+ border-radius:50%;
+ opacity:.15;
+}
+.art:after{
+ width:155px;
+ height:155px;
+}
+.art svg{
+ width:83px;
+ height:83px;
+ color:var(--accent);
+ filter:drop-shadow(0 8px 13px var(--glow));
+ z-index:1;
+ animation:drift 5s ease-in-out infinite;
+}
+@keyframes drift{
+ 0%,100%{transform:translateY(1px) rotate(-6deg)}
+ 50%{transform:translateY(-5px) rotate(4deg)}
+}
+.badge{
+ position:absolute;
+ top:10px;
+ left:10px;
+ background:#0a111bcc;
+ color:var(--accent);
+ padding:5px 8px;
+ border-radius:6px;
+ font-size:9px;
+ font-weight:800;
+ z-index:2;
+}
+.gameinfo{
+ padding:13px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.gamename{
+ font-size:14px;
+ font-weight:800;
+}
+.gameinfo small{
+ display:block;
+ margin-top:4px;
+ color:var(--muted);
+ font-size:10px;
+}
+.arrow{
+ font-size:22px;
+ color:#74879e;
+}
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ z-index:20;
+ background:#101922f5;
+ border-top:1px solid #ffffff10;
+ backdrop-filter:blur(20px);
+ display:flex;
+ justify-content:space-around;
+ padding:12px 5px calc(12px + env(safe-area-inset-bottom));
+}
+nav button{
+ background:none;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ color:#8595a8;
+ font-size:10px;
+ font-weight:700;
+}
+nav svg{
+ width:23px;
+ height:23px;
+ stroke:currentColor;
+ fill:none;
+ stroke-width:1.8;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+nav .selected{
+ color:var(--green);
+}
+footer{
+ margin-top:25px;
+ color:#75869b;
+ font-size:11px;
+ text-align:center;
+}
+dialog{
+ width:min(94%,460px);
+ padding:21px;
+ background:linear-gradient(160deg,#1b2a36,#101821);
+ border:1px solid #334655;
+ color:white;
+ border-radius:25px;
+ max-height:90dvh;
+ overflow:auto;
+}
+dialog[open]{
+ animation:appear .25s both;
+}
+dialog::backdrop{
+ background:#03070bd9;
+ backdrop-filter:blur(8px);
+}
+.close{
+ float:right;
+ background:#283743;
+ border-radius:10px;
+ width:33px;
+ height:33px;
+ font-size:20px;
+}
+dialog p{
+ font-size:13px;
+ color:#a7b6c6;
+}
+.bet{
+ width:100%;
+ padding:15px;
+ background:#0d161f;
+ color:#eaffef;
+ border:1px solid #344858;
+ border-radius:13px;
+ outline:none;
+ font-size:18px;
+ font-weight:800;
+}
+.bet:focus{
+ border-color:var(--green);
+}
+.quick{
+ display:flex;
+ gap:6px;
+ margin:10px 0;
+}
+.quick button{
+ flex:1;
+ padding:10px 4px;
+ border-radius:9px;
+ background:#243443;
+ font-size:12px;
+}
+.full{width:100%}
+.window{
+ position:relative;
+ height:108px;
+ overflow:hidden;
+ background:#0a111a;
+ border:1px solid #364553;
+ border-radius:16px;
+ margin:18px 0;
+}
+.window:after{
+ content:"";
+ position:absolute;
+ left:50%;
+ top:0;
+ bottom:0;
+ width:3px;
+ background:#96ffab;
+ box-shadow:0 0 15px #60ff96;
+ transform:translateX(-50%);
+}
+.strip{
+ position:absolute;
+ left:50%;
+ top:15px;
+ display:flex;
+ width:max-content;
+}
+.avatar{
+ width:70px;
+ height:75px;
+ margin:0 4px;
+ background:#1f303e;
+ border:2px solid var(--c);
+ border-radius:13px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ font-size:10px;
+ font-weight:800;
+ color:var(--c);
+}
+.avatar svg{
+ width:43px;
+ height:43px;
+}
+.result{
+ min-height:30px;
+ text-align:center;
+ color:var(--green);
+ font-size:15px;
+ font-weight:800;
+ margin-top:14px;
+}
+.row{
+ display:flex;
+ justify-content:space-between;
+ margin:11px 0;
+ color:#afbece;
+ font-size:13px;
+}
+@media(min-width:600px){
+ .games{grid-template-columns:repeat(3,1fr)}
+ .art{height:175px}
+ .hero{padding:35px;min-height:250px}
+ .hero .mascot{right:7%;top:5%}
+}
+@media(min-width:900px){
+ .games{grid-template-columns:repeat(4,1fr)}
+ .art svg{width:110px;height:110px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0"
+style="position:absolute"
+xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="skin" x2="0.4" y2="1">
+<stop stop-color="#b9ff8e"/>
+<stop offset="1" stop-color="#28bf69"/>
+</linearGradient>
+
+<symbol id="frog" viewBox="0 0 120 120">
+<path d="M12 49 Q4 16 32 14 Q46 12 57 28
+Q71 12 90 17 Q114 22 107 51
+Q123 80 98 96 Q62 118 25 97 Q-1 84 12 49"
+fill="url(#skin)" stroke="#103c2c" stroke-width="5"/>
+<ellipse cx="34" cy="39" rx="20" ry="21"
+fill="#effff1" stroke="#194933" stroke-width="4"/>
+<ellipse cx="86" cy="39" rx="20" ry="21"
+fill="#effff1" stroke="#194933" stroke-width="4"/>
+<circle cx="38" cy="42" r="10" fill="#0b2430"/>
+<circle cx="82" cy="42" r="10" fill="#0b2430"/>
+<circle cx="41" cy="38" r="3.7" fill="white"/>
+<circle cx="85" cy="38" r="3.7" fill="white"/>
+<ellipse cx="60" cy="82" rx="36" ry="18" fill="#a9ef89"/>
+<path d="M30 72 Q57 96 91 70"
+fill="none" stroke="#123e2a" stroke-width="5"
+stroke-linecap="round"/>
+<path d="M26 62l8 2M87 64l8-2"
+stroke="#e88c73" stroke-width="5"
+stroke-linecap="round"/>
+<path d="M41 19L36 4L53 11L61 1L72 12L87 5L80 22Z"
+fill="#ffdb57" stroke="#bc791d" stroke-width="2"/>
+</symbol>
+</defs>
+</svg>
+
+<header>
+<div class="header">
+<div class="brand">
+<svg class="logo"><use href="#frog"/></svg>
+<div>PEPE<br><b>BATTLE</b></div>
+</div>
+<div class="wallet">
+<span class="coin">PC</span>
+<span id="wallet">100 000</span>
+</div>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<svg class="mascot" viewBox="0 0 120 120">
+<use href="#frog"/>
+</svg>
+<div class="tag">PEPE BATTLE • DEMO</div>
+<h1>Грай.<br>Змагайся.<br>Перемагай.</h1>
+<p>Твоя арена. Твої правила.</p>
+<button class="primary" onclick="jackpot()">
+Грати в Jackpot
+</button>
+</section>
+
+<div class="stats">
+<div class="stat">
+<strong>16</strong>
+<small>Режимів у плані</small>
+</div>
+<div class="stat">
+<strong id="rounds">0</strong>
+<small>Твої раунди</small>
+</div>
+<div class="stat">
+<strong id="wins">0</strong>
+<small>Перемоги</small>
+</div>
+</div>
+
+<div class="title">
+<h2>Ігрова арена</h2>
+<span>16 ігор</span>
+</div>
+
+<div class="filters">
+<button class="active" onclick="filterGames('all',this)">Усі ігри</button>
+<button onclick="filterGames('battle',this)">Батли</button>
+<button onclick="filterGames('classic',this)">Класичні</button>
+<button onclick="filterGames('skill',this)">Майстерність</button>
+</div>
+
+<div class="games" id="games"></div>
+
+<footer>
+PEPE BATTLE • Версія 0.1<br><br>
+Pepe Coin — віртуальні монети без грошової цінності.
+</footer>
+</main>
+
+<nav>
+<button class="selected" onclick="scrollTo({top:0,behavior:'smooth'})">
+<svg viewBox="0 0 24 24">
+<path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/>
+</svg>
+Головна
+</button>
+<button onclick="jackpot()">
+<svg viewBox="0 0 24 24">
+<path d="M4 3L20 19M20 3L4 19M3 15L9 21M15 21L21 15"/>
+</svg>
+Батли
+</button>
+<button onclick="soon('Клани')">
+<svg viewBox="0 0 24 24">
+<path d="M12 2L21 6V12Q21 19 12 22Q3 19 3 12V6Z"/>
+<path d="M8 12L11 15L16 9"/>
+</svg>
+Клани
+</button>
+<button onclick="soon('Онлайн-чат')">
+<svg viewBox="0 0 24 24">
+<path d="M3 4H21V17H10L4 21V17H3Z"/>
+<path d="M7 9H17M7 13H14"/>
+</svg>
+Чат
+</button>
+<button onclick="profile()">
+<svg viewBox="0 0 24 24">
+<circle cx="12" cy="8" r="4"/>
+<path d="M4 21Q4 14 12 14Q20 14 20 21"/>
+</svg>
+Профіль
+</button>
+</nav>
+
+<dialog id="modal">
+<button class="close" id="close" onclick="closeModal()">×</button>
+<div id="content"></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let money=Number(localStorage.getItem("pbMoney")??100000);
+let rounds=Number(localStorage.getItem("pbRounds")??0);
+let wins=Number(localStorage.getItem("pbWins")??0);
+let busy=false;
+
+const fmt=n=>n.toLocaleString("uk-UA");
+
+function save(){
+ localStorage.setItem("pbMoney",money);
+ localStorage.setItem("pbRounds",rounds);
+ localStorage.setItem("pbWins",wins);
+ $("wallet").textContent=fmt(money);
+ $("rounds").textContent=rounds;
+ $("wins").textContent=wins;
+}
+
+const icons={
+ trophy:`<path d="M25 13H75V42Q75 66 50 66Q25 66 25 42Z"/>
+ <path d="M25 21H10Q10 52 30 52M75 21H90Q90 52 70 52M50 66V84M30 88H70"/>
+ <path d="M50 25L54 34L64 35L56 42L58 52L50 47L42 52L44 42L36 35L46 34Z" fill="currentColor"/>`,
+
+ coin:`<circle cx="50" cy="50" r="37"/>
+ <circle cx="50" cy="50" r="29"/>
+ <path d="M40 68V31H54Q70 31 70 44Q70 57 54 57H40"/>`,
+
+ rocket:`<path d="M29 61Q32 22 82 11Q91 56 50 74Z"/>
+ <path d="M32 44L14 51L9 69L29 61M52 73L46 91L65 86L70 63"/>
+ <circle cx="60" cy="36" r="10"/>
+ <path d="M26 73L11 88M38 78L27 90M21 65L9 73"/>`,
+
+ bomb:`<circle cx="44" cy="58" r="30"/>
+ <path d="M52 29L60 18L73 29L66 38M66 21Q69 7 81 17M83 8V2M88 13L96 8M90 20H98"/>
+ <path d="M25 52Q27 41 39 39"/>`,
+
+ plinko:Array.from({length:5},(_,r)=>
+ Array.from({length:r+1},(_,i)=>
+ `<circle cx="${50+(i-r/2)*17}" cy="${15+r*15}" r="3" fill="currentColor"/>`
+ ).join("")).join("")+`<path d="M10 89H90"/>`,
+
+ box:`<path d="M10 31L50 10L90 31V73L50 94L10 73Z"/>
+ <path d="M10 31L50 52L90 31M50 52V94M30 21L70 42V64"/>`,
+
+ wheel:`<circle cx="50" cy="50" r="37"/>
+ <circle cx="50" cy="50" r="9" fill="currentColor"/>
+ ${Array.from({length:8},(_,i)=>
+ `<path d="M50 13V40" transform="rotate(${i*45} 50 50)"/>`
+ ).join("")}`,
+
+ road:`<path d="M35 10L10 90H90L65 10Z"/>
+ <path d="M50 15V29M50 42V55M50 70V83"/>`,
+
+ tower:`<path d="M20 89L30 36L20 27V10H34V22H44V10H56V22H66V10H80V27L70 36L80 89Z"/>
+ <path d="M30 36H70M42 89V70Q50 58 58 70V89"/>`,
+
+ dice:`<rect x="15" y="15" width="70" height="70" rx="13"/>
+ <circle cx="32" cy="32" r="5" fill="currentColor"/>
+ <circle cx="68" cy="68" r="5" fill="currentColor"/>
+ <circle cx="50" cy="50" r="5" fill="currentColor"/>
+ <circle cx="68" cy="32" r="5" fill="currentColor"/>
+ <circle cx="32" cy="68" r="5" fill="currentColor"/>`,
+
+ cards:`<rect x="29" y="11" width="51" height="77" rx="7"/>
+ <path d="M26 22L9 29L23 87L32 84M55 29L70 49L55 69L40 49Z"/>`,
+
+ slots:`<rect x="10" y="22" width="80" height="60" rx="10"/>
+ <path d="M37 22V82M63 22V82M16 39H30L20 65M43 39H57L47 65M69 39H83L73 65"/>`,
+
+ race:`<path d="M19 74H81Q90 74 90 63V49L78 24H22L10 49V63Q10 74 19 74Z"/>
+ <path d="M10 49H90M20 74V86M80 74V86M23 62H30M70 62H77"/>`,
+
+ crown:`<path d="M12 29L32 45L50 13L68 45L88 29L78 77H22Z"/>
+ <path d="M24 87H76M23 64H77"/>`,
+
+ shield:`<path d="M50 8L85 22V50Q85 77 50 94Q15 77 15 50V22Z"/>
+ <path d="M33 49L46 62L69 36"/>`,
+
+ target:`<circle cx="50" cy="50" r="37"/>
+ <circle cx="50" cy="50" r="22"/>
+ <circle cx="50" cy="50" r="7" fill="currentColor"/>
+ <path d="M50 50L86 14M70 14H86V30"/>`
+};
+
+const games=[
+ ["Jackpot","trophy","#5af59a","battle"],
+ ["Coinflip","coin","#bc91ff","battle"],
+ ["Crash","rocket","#ff795c","classic"],
+ ["Mines","bomb","#36d9ff","classic"],
+ ["Plinko","plinko","#ff64b6","classic"],
+ ["Case Battle","box","#ffbd51","battle"],
+ ["Wheel","wheel","#7d9fff","classic"],
+ ["Chicken Road","road","#ffcf55","classic"],
+ ["Tower","tower","#53eaca","classic"],
+ ["Dice","dice","#a98aff","classic"],
+ ["Blackjack","cards","#ff637a","classic"],
+ ["Slots","slots","#ffac4a","classic"],
+ ["Pepe Race","race","#80f879","battle"],
+ ["Battle Royale","crown","#ffdb65","battle"],
+ ["Clan Wars","shield","#77a7ff","battle"],
+ ["Skill Battle","target","#f09cff","skill"]
+];
+
+function renderGames(filter="all"){
+ $("games").innerHTML=games.map((g,i)=>{
+ if(filter!=="all"&&g[3]!==filter)return "";
+ return `
+ <button class="game"
+ style="--accent:${g[2]};--glow:${g[2]}45;
+ animation-delay:${i*.035}s"
+ onclick="openGame(${i})">
+ <div class="art">
+ <span class="badge">${i===0?"ДЕМО":"СКОРО"}</span>
+ <svg viewBox="0 0 100 100" fill="none"
+ stroke="currentColor" stroke-width="5"
+ stroke-linejoin="round" stroke-linecap="round">
+ ${icons[g[1]]}
+ </svg>
+ </div>
+ <div class="gameinfo">
+ <div>
+ <div class="gamename">${g[0]}</div>
+ <small>${i===0?"Спробувати":"У розробці"}</small>
+ </div>
+ <span class="arrow">›</span>
+ </div>
+ </button>`;
+ }).join("");
+}
+
+function filterGames(f,b){
+ document.querySelectorAll(".filters button")
+ .forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+ renderGames(f);
+}
+
+function openGame(i){
+ if(i===0)jackpot();
+ else soon(games[i][0]);
+}
+
+function show(html){
+ $("content").innerHTML=html;
+ if(!$("modal").open)$("modal").showModal();
+}
+
+function closeModal(){
+ if(!busy)$("modal").close();
+}
+
+$("modal").addEventListener("cancel",e=>{
+ if(busy)e.preventDefault();
+});
+
+function soon(name){
+ show(`
+ <div class="tag">PEPE BATTLE</div>
+ <h2 style="margin-top:18px">${name}</h2>
+ <p>Цей розділ ще розробляється.</p>
+ <button class="primary full" onclick="closeModal()">
+ Повернутися
+ </button>`);
+}
+
+function profile(){
+ show(`
+ <div class="tag">ЛОКАЛЬНИЙ ПРОФІЛЬ</div>
+ <h2 style="margin-top:16px">Гравець</h2>
+ <div class="row">Баланс <b>${fmt(money)} PC</b></div>
+ <div class="row">Раунди <b>${rounds}</b></div>
+ <div class="row">Перемоги <b>${wins}</b></div>
+ <p>Збереження на цьому пристрої.
+ Онлайн-акаунти ще не підключені.</p>
+ ${money<1?`<button class="primary full"
+ onclick="refill()">Відновити демомонети</button>`:""}
+ `);
+}
+
+function refill(){
+ if(money<1){
+ money=100000;
+ save();
+ profile();
+ }
+}
+
+const players=[
+ {name:"Ти",color:"#62fa99"},
+ {name:"Nova",color:"#bd8aff"},
+ {name:"Fox",color:"#ff9962"},
+ {name:"Ice",color:"#61d8ff"},
+ {name:"Star",color:"#ffda61"}
+];
+
+function avatar(i){
+ const p=players[i];
+ return `<div class="avatar" style="--c:${p.color}">
+ <svg viewBox="0 0 120 120"
+ style="filter:hue-rotate(${i*68}deg)">
+ <use href="#frog"/>
+ </svg>
+ ${p.name}
+ </div>`;
+}
+
+function jackpot(){
+ if(busy)return;
+ show(`
+ <div class="tag">ДЕМОНСТРАЦІЙНИЙ РАУНД</div>
+ <h2 style="margin-top:14px">Jackpot</h2>
+ <p>Тренування з 4 ботами. Реальних
+ онлайн-гравців поки немає.</p>
+ <div class="window">
+ <div class="strip" id="strip"></div>
+ </div>
+ <div class="row">Баланс
+ <b id="bal">${fmt(money)} PC</b></div>
+ <div class="row">Загальний банк
+ <b id="pot"></b></div>
+ <div class="row">Твій шанс
+ <b id="chance" style="color:#65f69b"></b></div>
+ <input type="number" inputmode="numeric"
+ class="bet" id="bet" min="1" step="1"
+ value="${Math.min(1000,money)}"
+ oninput="updateChance()">
+ <div class="quick">
+ <button onclick="changeBet(100)">+100</button>
+ <button onclick="changeBet(1000)">+1K</button>
+ <button onclick="changeBet(-1)">½</button>
+ <button onclick="changeBet(-2)">×2</button>
+ <button onclick="changeBet(-3)">MAX</button>
+ </div>
+ <button id="play" class="primary full"
+ onclick="spin()">Запустити раунд</button>
+ <div class="result" id="result"></div>
+ <p>Боти: Nova — 2500, Fox — 1500,
+ Ice — 3000, Star — 1000 PC.</p>
+ `);
+ $("strip").innerHTML=
+ [3,2,0,1,4].map(avatar).join("");
+ $("strip").style.transform="translateX(-195px)";
+ updateChance();
+}
+
+function changeBet(n){
+ if(busy)return;
+ let b=Number($("bet").value)||0;
+ if(n===-1)b=Math.floor(b/2);
+ else if(n===-2)b*=2;
+ else if(n===-3)b=money;
+ else b+=n;
+ $("bet").value=Math.min(money,Math.max(1,b));
+ updateChance();
+}
+
+function updateChance(){
+ let b=Number($("bet").value);
+ let valid=Number.isSafeInteger(b)&&b>=1&&b<=money;
+ $("pot").textContent=valid?fmt(b+8000)+" PC":"—";
+ $("chance").textContent=valid?
+ (b/(b+8000)*100).toFixed(2)+"%":"—";
+ $("play").disabled=!valid||busy;
+}
+
+function choose(weights){
+ const total=weights.reduce((a,b)=>a+b,0);
+ let x=Math.random()*total;
+ for(let i=0;i<weights.length;i++){
+ x-=weights[i];
+ if(x<0)return i;
+ }
+ return weights.length-1;
+}
+
+async function spin(){
+ if(busy)return;
+ const b=Number($("bet").value);
+ if(!Number.isSafeInteger(b)||b<1||b>money)return;
+
+ busy=true;
+ $("close").disabled=true;
+ $("play").disabled=true;
+ $("bet").disabled=true;
+ $("result").textContent="Рулетка обертається…";
+
+ const weights=[b,2500,1500,3000,1000];
+ const winner=choose(weights);
+
+ money-=b;
+ rounds++;
+
+ if(winner===0){
+ money+=b+8000;
+ wins++;
+ }
+
+ localStorage.setItem("pbMoney",money);
+ localStorage.setItem("pbRounds",rounds);
+ localStorage.setItem("pbWins",wins);
+
+ const strip=$("strip");
+ let list=Array.from({length:76},()=>choose(weights));
+ list[70]=winner;
+ strip.innerHTML=list.map(avatar).join("");
+
+ const end=-(70*78+39);
+ const duration=matchMedia("(prefers-reduced-motion: reduce)")
+ .matches?300:6500;
+
+ try{
+ await strip.animate([
+ {transform:"translateX(-195px)"},
+ {transform:`translateX(${end}px)`}
+ ],{
+ duration,
+ easing:"cubic-bezier(.12,.69,.13,1)"
+ }).finished;
+ }catch(e){}
+
+ strip.style.transform=`translateX(${end}px)`;
+ strip.children[70].style.boxShadow=
+ "0 0 22px "+players[winner].color;
+
+ save();
+ $("bal").textContent=fmt(money)+" PC";
+ $("result").textContent=winner===0?
+ "Твоя перемога! Банк: "+fmt(b+8000)+" PC":
+ "Переможець: "+players[winner].name+
+ " · Витрачено "+fmt(b)+" PC";
+
+ busy=false;
+ $("close").disabled=false;
+ $("bet").disabled=false;
+
+ if(!money){
+ $("result").innerHTML+=
+ '<p>Відновити монети можна у профілі.</p>';
+ }
+ updateChance();
+}
+
+save();
+renderGames();
+</script>
+</body>
+</html>
