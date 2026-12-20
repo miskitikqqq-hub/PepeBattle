@@ -1537,3 +1537,386 @@ async function openAccount(){
 
   pbEl("pbRole").textContent =
   role.role;
+  
+  // Завершення профілю
+
+  pbEl("pbId").textContent =
+  "ID: " + userId;
+
+  if(role.role === "OWNER"){
+
+   pbEl("pbRole").textContent =
+   "👑 OWNER";
+
+  }else if(role.role === "VIP"){
+
+   pbEl("pbRole").textContent =
+   "💎 VIP";
+
+  }
+
+  if(!pbApplyBalance(w.data.balance)){
+
+   pbEl("pbCoins").textContent = "—";
+
+   pbEl("pbSyncText").textContent =
+   "Не вдалося отримати баланс";
+
+  }
+
+  pbUpdateHeader();
+
+  const refreshButton =
+  pbEl("pbRefreshWalletButton");
+
+  refreshButton.onclick = async ()=>{
+
+   refreshButton.disabled = true;
+
+   refreshButton.textContent =
+   "⏳ Оновлення...";
+
+   try{
+
+    await pbRefreshWallet();
+
+   }finally{
+
+    refreshButton.disabled = false;
+
+    refreshButton.textContent =
+    "↻ Оновити баланс";
+
+   }
+
+  };
+
+ }catch(error){
+
+  console.error(
+   "PEPE PROFILE ERROR:",
+   error.message
+  );
+
+  show(`
+
+   <div class="pb-auth">
+
+    ${pbLogo()}
+
+    <div class="pb-title">
+     Помилка профілю
+    </div>
+
+    <div class="pb-message">
+
+     Не вдалося завантажити
+     дані акаунта.
+
+     <br>
+
+     Перевір підключення
+     до інтернету.
+
+    </div>
+
+    <button
+     class="pb-submit"
+     onclick="openAccount()">
+
+     ↻ Спробувати ще раз
+
+    </button>
+
+    <button
+     class="pb-logout"
+     onclick="logoutPlayer()">
+
+     Вийти з акаунта
+
+    </button>
+
+   </div>
+
+  `);
+
+ }
+
+}
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+async function logoutPlayer(){
+
+ try{
+
+  const {error} =
+  await pb.auth.signOut();
+
+  if(error)throw error;
+
+  if(pbCurrentUser){
+
+   await pbSetSession(null);
+
+  }
+
+  authScreen();
+
+ }catch(error){
+
+  console.error(
+   "PEPE LOGOUT ERROR:",
+   error.message
+  );
+
+  alert(
+   "Не вдалося вийти з акаунта. " +
+   "Перевір інтернет."
+  );
+
+ }
+
+}
+
+// ==========================================
+// GLOBAL FUNCTIONS
+// ==========================================
+
+window.openAccount = openAccount;
+
+window.profile = openAccount;
+
+window.authScreen = authScreen;
+
+window.logoutPlayer = logoutPlayer;
+
+window.pbRefreshWallet = pbRefreshWallet;
+
+window.pbLogo = pbLogo;
+
+// ==========================================
+// HEADER INITIALIZATION
+// ==========================================
+
+pbSetupHeader();
+
+pbUpdateHeader();
+
+// ==========================================
+// DEMO JACKPOT
+// ==========================================
+
+if(typeof window.jackpot === "function"){
+
+ const pbOriginalJackpot =
+ window.jackpot;
+
+ window.jackpot = function(...args){
+
+  const result =
+  pbOriginalJackpot.apply(this,args);
+
+  const content = pbEl("content");
+
+  if(
+   content &&
+   !pbEl("pbJackpotWarning")
+  ){
+
+   const warning =
+   document.createElement("div");
+
+   warning.id = "pbJackpotWarning";
+
+   warning.className =
+   "pb-demo-warning";
+
+   warning.textContent =
+   "🎮 Тренувальний режим. " +
+   "Використовуються локальні " +
+   "демомонети. Серверний баланс " +
+   "не змінюється.";
+
+   const gameWindow =
+   content.querySelector(".window");
+
+   if(gameWindow){
+
+    gameWindow.before(warning);
+
+   }else{
+
+    content.prepend(warning);
+
+   }
+
+  }
+
+  return result;
+
+ };
+
+}
+
+// ==========================================
+// UPDATE AFTER ADMIN CLOSE
+// ==========================================
+
+const pbMainModal = pbEl("modal");
+
+if(pbMainModal){
+
+ pbMainModal.addEventListener(
+  "close",
+  ()=>{
+
+   pbAccountRequest++;
+
+   if(pbCurrentUser && !pbBlocked){
+
+    pbRefreshWallet();
+
+   }
+
+  }
+ );
+
+}
+
+// ==========================================
+// UPDATE WHEN RETURNING TO SITE
+// ==========================================
+
+document.addEventListener(
+ "visibilitychange",
+ ()=>{
+
+  if(
+   document.visibilityState === "visible" &&
+   pbCurrentUser &&
+   !pbBlocked
+  ){
+
+   pbRefreshWallet();
+
+  }
+
+ }
+);
+
+// ==========================================
+// INTERNET RESTORED
+// ==========================================
+
+window.addEventListener("online",()=>{
+
+ if(pbCurrentUser && !pbBlocked){
+
+  pbRefreshWallet();
+
+ }
+
+});
+
+// ==========================================
+// BACKUP WALLET UPDATE
+// ==========================================
+
+setInterval(()=>{
+
+ if(
+  pbCurrentUser &&
+  !pbBlocked &&
+  navigator.onLine &&
+  document.visibilityState === "visible"
+ ){
+
+  pbRefreshWallet();
+
+ }
+
+},10000);
+
+// ==========================================
+// AUTH SESSION LISTENER
+// ==========================================
+
+let pbSessionEvent = 0;
+
+pb.auth.onAuthStateChange(
+ (event,session)=>{
+
+  const eventId = ++pbSessionEvent;
+
+  setTimeout(async ()=>{
+
+   if(eventId !== pbSessionEvent)return;
+
+   try{
+
+    if(event === "SIGNED_OUT"){
+
+     const wasLoggedIn =
+     Boolean(pbCurrentUser);
+
+     await pbSetSession(null);
+
+     if(
+      wasLoggedIn &&
+      pbEl("modal")?.open
+     ){
+
+      authScreen();
+
+     }
+
+     return;
+
+    }
+
+    if(
+     event === "INITIAL_SESSION" ||
+     event === "SIGNED_IN" ||
+     event === "TOKEN_REFRESHED" ||
+     event === "USER_UPDATED" ||
+     event === "PASSWORD_RECOVERY"
+    ){
+
+     await pbSetSession(session);
+
+    }
+
+   }catch(error){
+
+    console.error(
+     "PEPE SESSION ERROR:",
+     error.message
+    );
+
+    if(!pbSessionReady){
+
+     pbSessionReady = true;
+
+     pbUpdateHeader();
+
+    }
+
+   }
+
+  },0);
+
+ }
+);
+
+// ==========================================
+// PEPE BATTLE READY
+// ==========================================
+
+console.log(
+ "PEPE BATTLE 0.3.2 — SERVER WALLET LOADED"
+);
+
+// END OF AUTH.JS
